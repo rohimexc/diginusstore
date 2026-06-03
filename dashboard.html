@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Kemitraan & Admin Diginus</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans text-gray-800">
+
+  <div id="loginScreen" class="flex justify-center items-center min-h-screen p-4">
+    <div class="bg-white p-8 rounded-3xl shadow-xl w-full max-w-md border border-gray-100 text-center">
+      <div class="h-16 w-16 text-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+        <img src="logo diginus store.png" alt="Logo Diginus Store" class="w-10 h-10 object-contain">
+      </div>
+      <h2 class="text-2xl font-extrabold text-gray-900 mb-2">Portal Sistem</h2>
+      <p class="text-sm text-gray-500 mb-8">Masuk menggunakan ID, Nomor WA, atau Kode Admin.</p>
+      
+      <form onsubmit="prosesLogin(event)" class="space-y-4">
+        <input type="text" id="kunciLogin" placeholder="ID Akun / WA..." required class="w-full border border-gray-200 bg-gray-50 p-4 rounded-xl focus:ring-2 focus:ring-blue-500 font-semibold text-center text-sm outline-none">
+        <button type="submit" id="btnLogin" class="w-full bg-gray-900 hover:bg-black text-white p-4 rounded-xl font-bold shadow-md">Masuk ke Sistem</button>
+      </form>
+      <p id="msgLogin" class="text-sm font-bold mt-4 text-red-500"></p>
+    </div>
+  </div>
+
+  <div id="dashboardScreen" class="hidden max-w-5xl mx-auto p-4 md:p-8 space-y-6">
+    <div class="flex justify-between items-center bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+      <div>
+        <h1 class="text-2xl font-extrabold text-gray-900">Halo, <span id="namaResellerText" class="text-blue-600"></span></h1>
+        <p class="text-sm text-gray-500">Kode: <span id="kodeResellerText" class="font-bold"></span></p>
+      </div>
+      <button onclick="logout()" class="bg-red-50 text-red-600 px-4 py-2 rounded-lg text-sm font-bold">Keluar</button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="col-span-1 bg-white p-6 rounded-2xl shadow-sm border border-gray-100 h-fit space-y-6">
+        <div class="bg-gray-900 p-6 rounded-xl text-white shadow-lg text-center">
+          <p class="text-sm text-gray-300 mb-1">Saldo Tersedia</p>
+          <p id="teksSaldo" class="text-3xl font-extrabold">Rp 0</p>
+        </div>
+        <form onsubmit="tarikDana(event)" class="space-y-3">
+          <input type="number" id="nominalWd" placeholder="Nominal Penarikan..." required class="w-full border p-3 rounded-xl focus:ring-2 focus:ring-green-500 text-sm">
+          <button type="submit" id="btnWd" class="w-full bg-green-600 text-white p-3 rounded-xl font-bold">Ajukan Pencairan</button>
+        </form>
+        <p id="msgWd" class="text-xs font-bold text-center"></p>
+      </div>
+
+      <div class="col-span-1 md:col-span-2 space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          <div class="px-6 py-4 bg-gray-50 border-b flex justify-between">
+            <h3 class="font-bold">Penjualan Terakhir</h3>
+            <button onclick="refreshResellerData()" class="text-xs font-bold text-blue-600">↻ Refresh</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="text-xs text-gray-500 uppercase bg-gray-50 border-b">
+                <tr><th class="px-6 py-3">Tanggal</th><th class="px-6 py-3">Pelanggan</th><th class="px-6 py-3">Produk</th><th class="px-6 py-3 text-center">Aksi</th></tr>
+              </thead>
+              <tbody id="tabelPesanan" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          <div class="px-6 py-4 bg-gray-50 border-b"><h3 class="font-bold">Riwayat Mutasi</h3></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="text-xs text-gray-500 uppercase bg-gray-50 border-b">
+                <tr><th class="px-6 py-3">Tanggal</th><th class="px-6 py-3">Jenis</th><th class="px-6 py-3">Nominal</th><th class="px-6 py-3">Status</th></tr>
+              </thead>
+              <tbody id="tabelMutasi" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminScreen" class="hidden max-w-6xl mx-auto p-4 md:p-8 space-y-6">
+    <div class="flex justify-between items-center bg-gradient-to-r from-blue-900 to-indigo-900 p-6 rounded-2xl shadow-lg">
+      <div>
+        <h1 class="text-2xl font-extrabold text-white flex items-center gap-2">
+          <svg class="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a4 4 0 00-4 4v1H5a1 1 0 00-.994.89l-1 9A1 1 0 004 18h12a1 1 0 00.994-1.11l-1-9A1 1 0 0015 7h-1V6a4 4 0 00-4-4zm2 5V6a2 2 0 10-4 0v1h4zm-6 3a1 1 0 112 0 1 1 0 01-2 0zm7-1a1 1 0 100 2 1 1 0 000-2z"></path></svg>
+          Super Admin Panel
+        </h1>
+        <p class="text-sm text-blue-200">Manajemen Pusat Diginus Store</p>
+      </div>
+      <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md">Keluar Sistem</button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+        <p class="text-sm text-gray-500 font-bold mb-1 uppercase">Laba Kas Diginus</p>
+        <p id="adminTotalKas" class="text-3xl font-extrabold text-green-600">Rp 0</p>
+      </div>
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+        <p class="text-sm text-gray-500 font-bold mb-1 uppercase">Pesanan Pending</p>
+        <p id="adminTotalPesananPending" class="text-3xl font-extrabold text-yellow-600">0 <span class="text-lg font-medium text-gray-400">Transaksi</span></p>
+      </div>
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+        <p class="text-sm text-gray-500 font-bold mb-1 uppercase">Pencairan Pending</p>
+        <p id="adminTotalCairPending" class="text-3xl font-extrabold text-red-500">0 <span class="text-lg font-medium text-gray-400">Request</span></p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="px-6 py-4 bg-gray-50 border-b flex justify-between items-center">
+          <h3 class="font-bold text-gray-800">Menunggu Verifikasi Pembayaran</h3>
+          <button onclick="refreshAdminData()" class="text-xs font-bold text-blue-600 hover:text-blue-800">↻ Refresh</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs text-gray-500 uppercase bg-gray-50 border-b">
+              <tr><th class="px-6 py-3">Pesanan</th><th class="px-6 py-3 text-center">Aksi Admin</th></tr>
+            </thead>
+            <tbody id="adminTabelPesanan" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="px-6 py-4 bg-gray-50 border-b">
+          <h3 class="font-bold text-gray-800">Antrean Pencairan Komisi</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs text-gray-500 uppercase bg-gray-50 border-b">
+              <tr><th class="px-6 py-3">Pengajuan</th><th class="px-6 py-3 text-center">Aksi Admin</th></tr>
+            </thead>
+            <tbody id="adminTabelPencairan" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbweG6VQtK_mBlzKX05gAaoU_N8hOO7Cptw6Vx5WCdAGTKc63k1SPW5FhiK29jten05o/exec'; 
+
+    let sessionRole = '';
+    let sessionActiveCode = '';
+
+    async function callAPI(actionName, payloadData) {
+      try {
+        const response = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: actionName, payload: payloadData }) });
+        return await response.json();
+      } catch (e) { return { status: 'ERROR', message: 'Koneksi API gagal.' }; }
+    }
+
+    // =====================================
+    // LOGIN & ROUTING VIEW
+    // =====================================
+    async function prosesLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnLogin');
+      const kunci = document.getElementById('kunciLogin').value;
+      btn.innerText = 'Membuka Sistem...'; btn.disabled = true;
+
+      const res = await callAPI('getDashboardData', kunci);
+      
+      if(res.status === 'SUCCESS') {
+        sessionRole = res.role;
+        document.getElementById('loginScreen').classList.add('hidden');
+        
+        if (sessionRole === 'ADMIN') {
+          document.getElementById('adminScreen').classList.remove('hidden');
+          renderAdmin(res.data);
+        } else {
+          sessionActiveCode = res.data.kode;
+          document.getElementById('dashboardScreen').classList.remove('hidden');
+          renderReseller(res.data);
+        }
+      } else {
+        document.getElementById('msgLogin').innerText = res.message;
+      }
+      btn.innerText = 'Masuk ke Sistem'; btn.disabled = false;
+    }
+
+    function logout() {
+      sessionRole = ''; sessionActiveCode = '';
+      document.getElementById('kunciLogin').value = '';
+      document.getElementById('adminScreen').classList.add('hidden');
+      document.getElementById('dashboardScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    // =====================================
+    // FUNGSI RENDER SUPER ADMIN
+    // =====================================
+    async function refreshAdminData() {
+      const res = await callAPI('getDashboardData', 'ADMINROHIM');
+      if(res.status === 'SUCCESS') renderAdmin(res.data);
+    }
+
+    function renderAdmin(data) {
+      // 1. Render Kartu Statistik
+      document.getElementById('adminTotalKas').innerText = 'Rp ' + data.kas.toLocaleString('id-ID');
+      
+      const pPending = data.pesanan.filter(p => p.status === 'Menunggu Verifikasi');
+      document.getElementById('adminTotalPesananPending').innerHTML = `${pPending.length} <span class="text-lg font-medium text-gray-400">Transaksi</span>`;
+      
+      const cPending = data.pencairan.filter(c => c.status === 'Pending');
+      document.getElementById('adminTotalCairPending').innerHTML = `${cPending.length} <span class="text-lg font-medium text-gray-400">Request</span>`;
+
+      // 2. Render Tabel Pesanan (Hanya yang pending/belum diverifikasi admin)
+      const tbPesanan = document.getElementById('adminTabelPesanan'); tbPesanan.innerHTML = '';
+      if(pPending.length === 0) tbPesanan.innerHTML = `<tr><td colspan="2" class="px-6 py-8 text-center text-gray-400 italic">Semua pesanan sudah diverifikasi.</td></tr>`;
+      else pPending.forEach(p => {
+        tbPesanan.innerHTML += `
+          <tr class="hover:bg-blue-50 transition-colors">
+            <td class="px-6 py-4">
+              <div class="font-bold text-gray-900">${p.nama} <span class="text-xs text-blue-600 bg-blue-100 px-2 py-0.5 rounded-md ml-1">${p.reseller}</span></div>
+              <div class="text-xs text-gray-500 mt-1">${p.idPesanan} • ${p.produk}</div>
+            </td>
+            <td class="px-6 py-4 text-center space-y-2 flex flex-col items-center">
+              <a href="${p.bukti}" target="_blank" class="text-xs font-bold text-indigo-600 underline hover:text-indigo-800">Lihat Bukti TF</a>
+              <button onclick="adminAction('PESANAN', ${p.baris})" class="w-full max-w-[120px] bg-green-500 hover:bg-green-600 text-white py-1.5 rounded-lg text-xs font-bold shadow transition-all">ACC Pesanan</button>
+            </td>
+          </tr>`;
+      });
+
+      // 3. Render Tabel Pencairan (Hanya yang pending)
+      const tbCair = document.getElementById('adminTabelPencairan'); tbCair.innerHTML = '';
+      if(cPending.length === 0) tbCair.innerHTML = `<tr><td colspan="2" class="px-6 py-8 text-center text-gray-400 italic">Tidak ada antrean pencairan.</td></tr>`;
+      else cPending.forEach(c => {
+        tbCair.innerHTML += `
+          <tr class="hover:bg-red-50 transition-colors">
+            <td class="px-6 py-4">
+              <div class="font-bold text-gray-900">Reseller: ${c.reseller}</div>
+              <div class="text-sm font-extrabold text-red-600 mt-1">Rp ${c.nominal.toLocaleString('id-ID')}</div>
+              <div class="text-xs text-gray-400 mt-1">ID: ${c.id}</div>
+            </td>
+            <td class="px-6 py-4 text-center flex flex-col items-center justify-center">
+              <button onclick="adminAction('PENCAIRAN', ${c.baris})" class="w-full max-w-[120px] bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg text-xs font-bold shadow transition-all">ACC Transfer</button>
+            </td>
+          </tr>`;
+      });
+    }
+
+    async function adminAction(jenisAsal, barisSpreadsheet) {
+      if(!confirm(`Yakin ingin menyetujui ${jenisAsal === 'PESANAN' ? 'pesanan' : 'pencairan dana'} ini? Tindakan ini akan memicu WhatsApp ke Reseller.`)) return;
+      
+      const res = await callAPI('adminTandaiSelesai', { jenis: jenisAsal, baris: barisSpreadsheet });
+      alert(res.message);
+      if(res.status === 'SUCCESS') refreshAdminData();
+    }
+
+    // =====================================
+    // FUNGSI RENDER RESELLER (Biasa)
+    // =====================================
+    async function refreshResellerData() {
+      const res = await callAPI('getDashboardData', sessionActiveCode);
+      if(res.status === 'SUCCESS') renderReseller(res.data);
+    }
+
+    function renderReseller(data) {
+      document.getElementById('namaResellerText').innerText = data.nama;
+      document.getElementById('kodeResellerText').innerText = data.kode;
+      document.getElementById('teksSaldo').innerText = 'Rp ' + data.saldo.toLocaleString('id-ID');
+      
+      const tPesan = document.getElementById('tabelPesanan'); tPesan.innerHTML = '';
+      if(data.pesanan.length === 0) tPesan.innerHTML = `<tr><td colspan="4" class="px-6 py-4 text-center text-gray-400">Belum ada transaksi.</td></tr>`;
+      else data.pesanan.forEach(p => {
+        let act = p.status === 'Selesai' ? `<span class="px-2 py-1 bg-green-100 text-green-700 rounded-md text-xs font-bold">Selesai</span>` : `<button onclick="resellerTandaiSelesai('${p.idPesanan}')" class="px-2 py-1 bg-blue-600 text-white rounded-md text-xs font-bold">Selesaikan</button>`;
+        tPesan.innerHTML += `<tr><td class="px-6 py-3 text-gray-500">${p.tanggal}</td><td class="px-6 py-3 font-semibold">${p.namaCustomer}</td><td class="px-6 py-3 text-gray-500">${p.produk}</td><td class="px-6 py-3 text-center">${act}</td></tr>`;
+      });
+
+      const tMutasi = document.getElementById('tabelMutasi'); tMutasi.innerHTML = '';
+      if(data.mutasi.length === 0) tMutasi.innerHTML = `<tr><td colspan="4" class="px-6 py-4 text-center text-gray-400">Belum ada mutasi.</td></tr>`;
+      else data.mutasi.forEach(m => {
+        let warna = m.jenis === 'Komisi' ? 'text-green-600' : 'text-red-500';
+        tMutasi.innerHTML += `<tr><td class="px-6 py-3 text-gray-500">${m.tanggal}</td><td class="px-6 py-3 font-semibold">${m.jenis}</td><td class="px-6 py-3 font-bold ${warna}">Rp ${m.nominal.toLocaleString('id-ID')}</td><td class="px-6 py-3"><span class="px-2 py-1 bg-gray-100 rounded-md text-xs font-bold">${m.status}</span></td></tr>`;
+      });
+    }
+
+    async function resellerTandaiSelesai(idPesanan) {
+      if(!confirm('Selesaikan pesanan ini?')) return;
+      const res = await callAPI('resellerTandaiSelesai', { idPesanan: idPesanan, kodeReseller: sessionActiveCode });
+      alert(res.message);
+      if(res.status === 'SUCCESS') refreshResellerData();
+    }
+
+    async function tarikDana(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnWd'); btn.innerText = 'Tunggu...'; btn.disabled = true;
+      const res = await callAPI('ajukanPencairan', { kodeReseller: sessionActiveCode, nominal: document.getElementById('nominalWd').value });
+      
+      const msg = document.getElementById('msgWd');
+      msg.innerText = res.message; msg.className = res.status === 'SUCCESS' ? 'text-xs font-bold mt-2 text-green-600' : 'text-xs font-bold mt-2 text-red-500';
+      if(res.status === 'SUCCESS') { document.getElementById('nominalWd').value = ''; refreshResellerData(); }
+      
+      btn.innerText = 'Ajukan Pencairan'; btn.disabled = false;
+      setTimeout(() => msg.innerText = '', 5000);
+    }
+  </script>
+</body>
+</html>
