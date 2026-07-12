@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <base target="_top">
-  <!-- Memanggil Tailwind CSS versi terbaru -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diginus Store</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     .modal-enter { opacity: 1 !important; visibility: visible !important; }
@@ -60,7 +61,7 @@
 
           <div class="relative mt-2">
             <label class="text-xs text-gray-400 absolute -top-2 left-3 bg-white px-1 font-semibold">Reseller ID</label>
-            <input type="text" id="reseller" value="<?= resellerCode ?>" <?= resellerCode ? 'readonly' : '' ?> placeholder="Kode Reseller" required class="w-full border border-gray-200 p-3 rounded-xl bg-gray-100 text-gray-500 font-bold cursor-not-allowed outline-none text-sm">
+            <input type="text" id="reseller" placeholder="Kode Reseller" required class="w-full border border-gray-200 p-3 rounded-xl bg-gray-50 text-gray-700 font-bold outline-none text-sm focus:bg-white focus:ring-2 focus:ring-blue-500">
           </div>
         </div>
 
@@ -142,10 +143,27 @@
   </div>
 
   <script>
+    // ==========================================
+    // KONFIGURASI - GANTI DENGAN URL WEB APP GAS KAMU
+    // (Deploy > Manage deployments > Web app > Copy URL, harus berakhiran /exec)
+    // ==========================================
+    const GAS_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_DEPLOYMENT_ID_KAMU/exec';
+
     // State Global
     let statePesanan = [];
     let daftarProduk = [];   // [{nama, harga}]
     let keranjang = [];      // [{produk, harga, qty}]
+
+    // --- HELPER: PANGGIL API GAS ---
+    // Pakai Content-Type text/plain supaya tidak memicu CORS preflight (OPTIONS)
+    // yang tidak didukung Apps Script Web App.
+    function callGAS(action, payload) {
+      return fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: action, payload: payload })
+      }).then(function(res) { return res.json(); });
+    }
 
     // --- FUNGSI GANTI TAB ---
     function switchTab(tabName) {
@@ -190,19 +208,33 @@
       return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
     }
 
-    // --- INISIALISASI HALAMAN (LOAD PRODUK + HARGA) ---
+    // --- INISIALISASI HALAMAN ---
     document.addEventListener("DOMContentLoaded", function() {
-      google.script.run.withSuccessHandler(function(produkList) {
+      // Ambil kode reseller dari URL, misal: index.html?ref=RESELLER01
+      var urlParams = new URLSearchParams(window.location.search);
+      var resellerCode = urlParams.get('ref') || '';
+      var resellerInput = document.getElementById('reseller');
+      if (resellerCode) {
+        resellerInput.value = resellerCode;
+        resellerInput.readOnly = true;
+        resellerInput.classList.add('bg-gray-100', 'cursor-not-allowed', 'text-gray-500');
+      }
+
+      // Load daftar produk + harga
+      var selectProduk = document.getElementById('produk');
+      callGAS('getDaftarProduk', {}).then(function(produkList) {
         daftarProduk = produkList;
-        var select = document.getElementById('produk');
-        select.innerHTML = '<option value="">-- Pilih Paket Layanan --</option>';
+        selectProduk.innerHTML = '<option value="">-- Pilih Paket Layanan --</option>';
         produkList.forEach(function(p) {
           var option = document.createElement('option');
           option.value = p.nama;
           option.text = p.nama + ' - ' + formatRupiah(p.harga);
-          select.appendChild(option);
+          selectProduk.appendChild(option);
         });
-      }).getDaftarProduk();
+      }).catch(function(err) {
+        selectProduk.innerHTML = '<option value="">Gagal memuat produk, refresh halaman.</option>';
+        console.error(err);
+      });
     });
 
     // --- KERANJANG: TAMBAH ITEM ---
@@ -296,17 +328,7 @@
       var reader = new FileReader();
 
       reader.onload = function(ev) {
-        google.script.run.withSuccessHandler(function(res) {
-          showModal(res.status, res.message);
-          if (res.status === 'SUCCESS') {
-            document.getElementById('formPesan').reset();
-            keranjang = [];
-            renderKeranjang();
-          }
-          btn.innerText = 'Konfirmasi Pesanan';
-          btn.disabled = false;
-          btn.classList.remove('opacity-75', 'cursor-not-allowed');
-        }).simpanPesanan({
+        callGAS('simpanPesanan', {
           namaCustomer: document.getElementById('nama').value,
           emailCustomer: document.getElementById('email').value,
           waCustomer: document.getElementById('wa').value,
@@ -314,6 +336,20 @@
           kodeReseller: document.getElementById('reseller').value,
           fileData: ev.target.result.split(',')[1],
           fileType: file.type, fileName: file.name
+        }).then(function(res) {
+          showModal(res.status, res.message);
+          if (res.status === 'SUCCESS') {
+            document.getElementById('formPesan').reset();
+            keranjang = [];
+            renderKeranjang();
+          }
+        }).catch(function(err) {
+          showModal('ERROR', 'Gagal menghubungi server. Cek koneksi internet Anda.');
+          console.error(err);
+        }).finally(function() {
+          btn.innerText = 'Konfirmasi Pesanan';
+          btn.disabled = false;
+          btn.classList.remove('opacity-75', 'cursor-not-allowed');
         });
       };
       if (file) reader.readAsDataURL(file);
@@ -330,7 +366,7 @@
       msg.innerText = 'Mencari data pesanan...';
       msg.className = 'text-xs font-bold text-center mt-2 text-blue-600';
 
-      google.script.run.withSuccessHandler(function(res) {
+      callGAS('cariPesananSelesai', kunci).then(function(res) {
         btn.innerText = 'Cari';
         if (res.status === 'SUCCESS') {
           statePesanan = res.data;
@@ -346,7 +382,12 @@
           msg.innerText = res.message;
           msg.className = 'text-xs font-bold text-center mt-2 text-red-500';
         }
-      }).cariPesananSelesai(kunci);
+      }).catch(function(err) {
+        btn.innerText = 'Cari';
+        msg.innerText = 'Gagal menghubungi server.';
+        msg.className = 'text-xs font-bold text-center mt-2 text-red-500';
+        console.error(err);
+      });
     }
 
     // --- PROSES SUBMIT KLAIM GARANSI ---
@@ -360,20 +401,24 @@
       btn.innerText = 'Mengirim Laporan...';
       btn.disabled = true;
 
-      google.script.run.withSuccessHandler(function(res) {
+      callGAS('ajukanKlaimGaransi', {
+        idPesanan: dataTerpilih.idPesanan,
+        namaCustomer: dataTerpilih.namaCustomer,
+        kodeReseller: dataTerpilih.kodeReseller,
+        keluhan: document.getElementById('keluhan').value
+      }).then(function(res) {
         showModal(res.status, res.message);
         if (res.status === 'SUCCESS') {
           document.getElementById('formKlaim').reset();
           document.getElementById('formKlaim').classList.add('hidden');
           document.getElementById('kunciCari').value = '';
         }
+      }).catch(function(err) {
+        showModal('ERROR', 'Gagal menghubungi server. Cek koneksi internet Anda.');
+        console.error(err);
+      }).finally(function() {
         btn.innerText = 'Kirim Laporan Kendala';
         btn.disabled = false;
-      }).ajukanKlaimGaransi({
-        idPesanan: dataTerpilih.idPesanan,
-        namaCustomer: dataTerpilih.namaCustomer,
-        kodeReseller: dataTerpilih.kodeReseller,
-        keluhan: document.getElementById('keluhan').value
       });
     }
   </script>
