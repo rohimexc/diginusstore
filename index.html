@@ -1,9 +1,8 @@
 <!DOCTYPE html>
-<html lang="id">
+<html>
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Diginus Store</title>
+  <base target="_top">
+  <!-- Memanggil Tailwind CSS versi terbaru -->
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     .modal-enter { opacity: 1 !important; visibility: visible !important; }
@@ -14,211 +13,368 @@
   </style>
 </head>
 <body class="bg-gray-50 flex justify-center items-center min-h-screen p-4 md:p-8 font-sans">
-  
+
+  <!-- Container Utama -->
   <div class="bg-white p-6 md:p-8 rounded-3xl shadow-xl w-full max-w-lg border border-gray-100 relative z-10">
+
     <div class="text-center mb-6">
-    <div class="flex items-center justify-center gap-3">
-        <img src="logo diginus store.png" alt="Logo Diginus Store" class="w-8 h-8 object-contain">
-        <h2 class="text-3xl font-extrabold text-gray-900 tracking-tight">Diginus Store</h2>
-    </div>
-    
-    <p class="text-sm text-gray-500 mt-2">Pilih layanan yang ingin Anda gunakan hari ini.</p>
+      <h2 class="text-3xl font-extrabold text-gray-900 tracking-tight">Diginus Store</h2>
+      <p class="text-sm text-gray-500 mt-2">Pilih layanan yang ingin Anda gunakan hari ini.</p>
     </div>
 
+    <!-- TABS MENU -->
     <div class="flex bg-gray-100 p-1 rounded-2xl mb-8">
       <button onclick="switchTab('pesanan')" id="tab-pesanan-btn" class="w-1/2 py-2.5 text-sm font-bold rounded-xl bg-white shadow text-gray-900 transition-all">Pesanan Baru</button>
       <button onclick="switchTab('klaim')" id="tab-klaim-btn" class="w-1/2 py-2.5 text-sm font-bold rounded-xl text-gray-500 hover:text-gray-900 transition-all">Klaim Garansi</button>
     </div>
 
+    <!-- ========================================== -->
+    <!-- TAB 1: FORM PESANAN BARU -->
+    <!-- ========================================== -->
     <div id="tab-pesanan" class="tab-content tab-active">
       <form id="formPesan" onsubmit="submitPesanan(event)" class="space-y-6">
+
         <div class="space-y-4">
           <h3 class="text-lg font-bold text-gray-800 border-b pb-2">1. Data Pelanggan</h3>
-          <input type="text" id="nama" placeholder="Nama Lengkap" required class="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl focus:ring-2 focus:ring-blue-500 text-sm">
-          <input type="email" id="email" placeholder="Email Aktif" required class="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl focus:ring-2 focus:ring-blue-500 text-sm">
-          <input type="text" id="wa" placeholder="Nomor WA (Awali 628/08)" required class="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl focus:ring-2 focus:ring-blue-500 text-sm">
+          <div class="grid grid-cols-1 gap-4">
+            <input type="text" id="nama" placeholder="Nama Lengkap" required class="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm">
+            <input type="email" id="email" placeholder="Email Aktif" required class="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm">
+            <input type="text" id="wa" placeholder="Nomor WhatsApp (Contoh: 0812...)" required class="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm">
+          </div>
         </div>
 
         <div class="space-y-4">
-          <h3 class="text-lg font-bold text-gray-800 border-b pb-2">2. Detail Pesanan</h3>
-          <select id="produk" required class="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl focus:ring-2 focus:ring-blue-500 text-sm appearance-none">
-            <option value="">Memuat layanan...</option>
-          </select>
+          <h3 class="text-lg font-bold text-gray-800 border-b pb-2">2. Pilih Produk</h3>
+
+          <div class="flex space-x-2">
+            <select id="produk" class="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm appearance-none">
+              <option value="">Sedang memuat daftar layanan...</option>
+            </select>
+            <input type="number" id="qtyProduk" value="1" min="1" class="w-20 border border-gray-200 bg-gray-50 p-3 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none text-sm text-center">
+            <button type="button" onclick="tambahKeKeranjang()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 rounded-xl font-bold text-sm shrink-0 transition-all">+</button>
+          </div>
+
+          <!-- Daftar item di keranjang -->
+          <div id="listKeranjang" class="space-y-2"></div>
+          <p id="msgKeranjang" class="text-xs text-gray-400 text-center"></p>
+
           <div class="relative mt-2">
             <label class="text-xs text-gray-400 absolute -top-2 left-3 bg-white px-1 font-semibold">Reseller ID</label>
-            <input type="text" id="reseller" placeholder="Kode Reseller" required class="w-full border border-gray-200 p-3 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 text-sm font-bold">
+            <input type="text" id="reseller" value="<?= resellerCode ?>" <?= resellerCode ? 'readonly' : '' ?> placeholder="Kode Reseller" required class="w-full border border-gray-200 p-3 rounded-xl bg-gray-100 text-gray-500 font-bold cursor-not-allowed outline-none text-sm">
           </div>
         </div>
 
         <div class="space-y-4">
           <h3 class="text-lg font-bold text-gray-800 border-b pb-2">3. Pembayaran</h3>
           <div class="bg-blue-50/50 p-5 rounded-2xl border border-blue-100 text-center">
-            <p class="text-sm text-blue-900 font-semibold mb-3">Scan QRIS di bawah ini:</p>
+
+            <!-- Ringkasan Total -->
+            <div class="bg-white rounded-xl border border-gray-200 mb-4 text-left overflow-hidden">
+              <div class="px-4 py-2 bg-gray-50 border-b border-gray-200">
+                <span class="text-xs font-bold text-gray-600 uppercase">Ringkasan Pesanan</span>
+              </div>
+              <div id="ringkasanTotal" class="px-4 py-3 text-xs text-gray-400">Belum ada produk dipilih.</div>
+              <div class="px-4 py-3 border-t border-gray-200 flex justify-between items-center bg-gray-50">
+                <span class="text-sm font-bold text-gray-700">Total Bayar</span>
+                <span id="teksTotalBayar" class="text-lg font-extrabold text-blue-700">Rp 0</span>
+              </div>
+            </div>
+
+            <p class="text-sm text-blue-900 font-semibold mb-3">Scan QRIS di bawah ini untuk membayar:</p>
             <div class="bg-white p-2 rounded-xl inline-block shadow-sm mb-2 border border-gray-100">
               <img src="https://lh3.googleusercontent.com/d/1pjzb0j9gIeaU6dWZY1Ei8iHlWsYSY8qh" alt="qris" class="w-48 h-48 object-cover rounded-lg">
             </div>
-            <div class="text-left bg-white p-3 rounded-xl border border-gray-200 mt-2">
-              <label class="block text-xs font-bold text-gray-700 mb-2 uppercase">Upload Bukti Transfer</label>
-              <input type="file" id="file" accept="image/*,.pdf" required class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer">
+            <p class="text-xs text-blue-600 mb-5">Pastikan nominal transfer sesuai dengan <b>Total Bayar</b> di atas.</p>
+            <div class="text-left bg-white p-3 rounded-xl border border-gray-200">
+              <label class="block text-xs font-bold text-gray-700 mb-2 uppercase tracking-wide">Upload Bukti Transfer</label>
+              <input type="file" id="file" accept="image/*,.pdf" required class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 file:cursor-pointer cursor-pointer transition-all">
             </div>
           </div>
         </div>
-        <button type="submit" id="btnPesanan" class="w-full bg-gray-900 hover:bg-black text-white p-4 rounded-xl font-bold shadow-lg flex justify-center items-center">Konfirmasi Pesanan</button>
+
+        <button type="submit" id="btnPesanan" class="w-full bg-gray-900 hover:bg-black text-white p-4 rounded-xl font-bold text-base shadow-lg shadow-gray-300 transition-all transform hover:-translate-y-0.5 flex justify-center items-center">
+          Konfirmasi Pesanan
+        </button>
       </form>
     </div>
 
+    <!-- ========================================== -->
+    <!-- TAB 2: FORM KLAIM GARANSI -->
+    <!-- ========================================== -->
     <div id="tab-klaim" class="tab-content">
       <div class="space-y-4">
-        <p class="text-sm text-gray-600 mb-4">Masukkan Email atau ID Pesanan Anda untuk memeriksa masa garansi.</p>
+        <p class="text-sm text-gray-600 mb-4">Masukkan Email atau ID Pesanan Anda untuk memeriksa masa garansi dan mengajukan kendala.</p>
+
         <div class="flex space-x-2">
-          <input type="text" id="kunciCari" placeholder="Email / ID Pesanan" class="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl focus:ring-2 focus:ring-blue-500 text-sm">
-          <button onclick="cariPesananSistem()" id="btnCari" class="bg-blue-600 hover:bg-blue-700 text-white px-6 font-bold rounded-xl shadow-md">Cari</button>
+          <input type="text" id="kunciCari" placeholder="Email atau ID Pesanan" class="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm">
+          <button onclick="cariPesananSistem()" id="btnCari" class="bg-blue-600 hover:bg-blue-700 text-white px-6 font-bold rounded-xl transition-all shadow-md">Cari</button>
         </div>
         <p id="msgCari" class="text-xs font-bold text-center mt-2"></p>
-        
+
         <form id="formKlaim" onsubmit="submitKlaim(event)" class="space-y-4 hidden mt-6 border-t border-gray-100 pt-6">
           <div class="space-y-1">
-            <label class="text-xs font-bold text-gray-700">Pilih Transaksi</label>
-            <select id="pilihPesanan" required class="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl text-sm appearance-none"></select>
+            <label class="text-xs font-bold text-gray-700">Pilih Transaksi Anda</label>
+            <select id="pilihPesanan" required class="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm appearance-none"></select>
           </div>
+
           <div class="space-y-1">
-            <label class="text-xs font-bold text-gray-700">Jelaskan Kendala</label>
-            <textarea id="keluhan" required class="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl text-sm h-32 resize-none"></textarea>
+            <label class="text-xs font-bold text-gray-700">Jelaskan Kendala Layanan</label>
+            <textarea id="keluhan" placeholder="Contoh: Akun tiba-tiba tidak bisa diakses, mohon bantu cek..." required class="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm h-32 resize-none"></textarea>
           </div>
-          <button type="submit" id="btnKlaim" class="w-full bg-red-600 hover:bg-red-700 text-white p-4 rounded-xl font-bold flex justify-center">Kirim Laporan Kendala</button>
+
+          <button type="submit" id="btnKlaim" class="w-full bg-red-600 hover:bg-red-700 text-white p-4 rounded-xl font-bold text-base shadow-lg shadow-red-200 transition-all transform hover:-translate-y-0.5 flex justify-center items-center">
+            Kirim Laporan Kendala
+          </button>
         </form>
       </div>
     </div>
+
   </div>
 
+  <!-- MODAL POPUP -->
   <div id="modalOverlay" class="fixed inset-0 bg-gray-900 bg-opacity-60 backdrop-blur-sm flex justify-center items-center z-50 opacity-0 invisible transition-all duration-300 px-4">
-    <div class="modal-box bg-white rounded-3xl shadow-2xl max-w-sm w-full p-8 text-center transform scale-90 opacity-0 transition-all duration-300">
+    <div id="modalBox" class="modal-box bg-white rounded-3xl shadow-2xl max-w-sm w-full p-8 text-center transform scale-90 opacity-0 transition-all duration-300">
       <div id="modalIcon" class="mx-auto flex items-center justify-center h-20 w-20 rounded-full mb-6"></div>
       <h3 id="modalTitle" class="text-2xl font-extrabold text-gray-900 mb-2"></h3>
       <p id="modalMessage" class="text-sm text-gray-500 mb-8 leading-relaxed"></p>
-      <button onclick="closeModal()" class="w-full bg-gray-900 text-white p-3 rounded-xl font-bold">Tutup</button>
+      <button onclick="closeModal()" class="w-full bg-gray-900 hover:bg-black text-white p-3 rounded-xl font-bold transition-all shadow-md">Tutup & Selesai</button>
     </div>
   </div>
 
   <script>
-    // ===============================================
-    // KONFIGURASI API (GANTI DENGAN URL WEB APP ANDA)
-    // ===============================================
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxmNDURYW7mU3TrhJHOVCflBQRks4yzbPlUooa4vUI8Bs2ZzN5QPApG2Ki7D9XE9-M/exec'; 
+    // State Global
+    let statePesanan = [];
+    let daftarProduk = [];   // [{nama, harga}]
+    let keranjang = [];      // [{produk, harga, qty}]
 
-    let statePesananMemori = []; // Data disimpan di memori, bukan local storage
+    // --- FUNGSI GANTI TAB ---
+    function switchTab(tabName) {
+      document.getElementById('tab-pesanan').classList.remove('tab-active');
+      document.getElementById('tab-klaim').classList.remove('tab-active');
 
-    // Helper Panggil API API
-    async function callAPI(actionName, payloadData) {
-      try {
-        const response = await fetch(API_URL, {
-          method: 'POST', body: JSON.stringify({ action: actionName, payload: payloadData })
-        });
-        return await response.json();
-      } catch (e) { return { status: 'ERROR', message: 'Koneksi ke server gagal.' }; }
+      const btnPesanan = document.getElementById('tab-pesanan-btn');
+      const btnKlaim = document.getElementById('tab-klaim-btn');
+
+      btnPesanan.className = "w-1/2 py-2.5 text-sm font-bold rounded-xl text-gray-500 hover:text-gray-900 transition-all";
+      btnKlaim.className = "w-1/2 py-2.5 text-sm font-bold rounded-xl text-gray-500 hover:text-gray-900 transition-all";
+
+      document.getElementById('tab-' + tabName).classList.add('tab-active');
+      document.getElementById('tab-' + tabName + '-btn').className = "w-1/2 py-2.5 text-sm font-bold rounded-xl bg-white shadow text-gray-900 transition-all";
     }
 
-    // Auto-fill Reseller Code dari URL (?ref=KODE)
-    document.addEventListener("DOMContentLoaded", async () => {
-      const urlParams = new URLSearchParams(window.location.search);
-      const refCode = urlParams.get('ref');
-      if(refCode) {
-        const resInput = document.getElementById('reseller');
-        resInput.value = refCode;
-        resInput.readOnly = true;
-        resInput.classList.add('bg-gray-100', 'text-gray-500', 'cursor-not-allowed');
-      }
+    // --- FUNGSI MODAL ---
+    function showModal(status, message) {
+      const modalOverlay = document.getElementById('modalOverlay');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalMessage = document.getElementById('modalMessage');
+      const modalIcon = document.getElementById('modalIcon');
 
-      // Ambil Daftar Produk
-      const res = await callAPI('getDaftarProduk', null);
-      const select = document.getElementById('produk');
-      select.innerHTML = '<option value="">-- Pilih Paket Layanan --</option>'; 
-      if(Array.isArray(res)) res.forEach(p => select.innerHTML += `<option value="${p}">${p}</option>`);
+      if (status === 'SUCCESS') {
+        modalIcon.className = "mx-auto flex items-center justify-center h-20 w-20 rounded-full mb-6 bg-green-100 text-green-500";
+        modalIcon.innerHTML = `<svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>`;
+        modalTitle.innerText = "Berhasil!";
+      } else {
+        modalIcon.className = "mx-auto flex items-center justify-center h-20 w-20 rounded-full mb-6 bg-red-100 text-red-500";
+        modalIcon.innerHTML = `<svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+        modalTitle.innerText = "Oops, Gagal!";
+      }
+      modalMessage.innerText = message;
+      modalOverlay.classList.add('modal-enter');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('modal-enter');
+    }
+
+    function formatRupiah(angka) {
+      return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+    }
+
+    // --- INISIALISASI HALAMAN (LOAD PRODUK + HARGA) ---
+    document.addEventListener("DOMContentLoaded", function() {
+      google.script.run.withSuccessHandler(function(produkList) {
+        daftarProduk = produkList;
+        var select = document.getElementById('produk');
+        select.innerHTML = '<option value="">-- Pilih Paket Layanan --</option>';
+        produkList.forEach(function(p) {
+          var option = document.createElement('option');
+          option.value = p.nama;
+          option.text = p.nama + ' - ' + formatRupiah(p.harga);
+          select.appendChild(option);
+        });
+      }).getDaftarProduk();
     });
 
-    // Fungsi UI
-    function switchTab(tab) {
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('tab-active'));
-      document.querySelectorAll('button[id^="tab-"]').forEach(el => el.className = "w-1/2 py-2.5 text-sm font-bold rounded-xl text-gray-500 hover:text-gray-900 transition-all");
-      document.getElementById('tab-' + tab).classList.add('tab-active');
-      document.getElementById('tab-' + tab + '-btn').className = "w-1/2 py-2.5 text-sm font-bold rounded-xl bg-white shadow text-gray-900 transition-all";
+    // --- KERANJANG: TAMBAH ITEM ---
+    function tambahKeKeranjang() {
+      var namaProduk = document.getElementById('produk').value;
+      var qty = parseInt(document.getElementById('qtyProduk').value) || 1;
+      if (!namaProduk) { alert('Pilih produk terlebih dahulu.'); return; }
+      if (qty < 1) qty = 1;
+
+      var produkInfo = daftarProduk.find(function(p) { return p.nama === namaProduk; });
+      if (!produkInfo) return;
+
+      var existing = keranjang.find(function(item) { return item.produk === namaProduk; });
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        keranjang.push({ produk: namaProduk, harga: produkInfo.harga, qty: qty });
+      }
+
+      document.getElementById('qtyProduk').value = 1;
+      renderKeranjang();
     }
 
-    function showModal(status, msg) {
-      document.getElementById('modalIcon').className = status === 'SUCCESS' ? "mx-auto flex h-20 w-20 rounded-full mb-6 bg-green-100 text-green-500 justify-center items-center" : "mx-auto flex h-20 w-20 rounded-full mb-6 bg-red-100 text-red-500 justify-center items-center";
-      document.getElementById('modalIcon').innerHTML = status === 'SUCCESS' ? `<svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="3" d="M5 13l4 4L19 7"></path></svg>` : `<svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>`;
-      document.getElementById('modalTitle').innerText = status === 'SUCCESS' ? "Berhasil!" : "Oops, Gagal!";
-      document.getElementById('modalMessage').innerText = msg;
-      document.getElementById('modalOverlay').classList.add('modal-enter');
+    function hapusDariKeranjang(index) {
+      keranjang.splice(index, 1);
+      renderKeranjang();
     }
-    function closeModal() { document.getElementById('modalOverlay').classList.remove('modal-enter'); }
 
-    // Proses Submit Pesanan
+    function renderKeranjang() {
+      var listEl = document.getElementById('listKeranjang');
+      var msgEl = document.getElementById('msgKeranjang');
+      var ringkasanEl = document.getElementById('ringkasanTotal');
+      var totalEl = document.getElementById('teksTotalBayar');
+
+      listEl.innerHTML = '';
+      if (keranjang.length === 0) {
+        msgEl.innerText = 'Belum ada produk di keranjang.';
+        ringkasanEl.innerHTML = '<span class="text-xs text-gray-400">Belum ada produk dipilih.</span>';
+        totalEl.innerText = formatRupiah(0);
+        return;
+      }
+      msgEl.innerText = '';
+
+      var total = 0;
+      var ringkasanHtml = '';
+
+      keranjang.forEach(function(item, index) {
+        var subtotal = item.harga * item.qty;
+        total += subtotal;
+
+        listEl.innerHTML += `
+          <div class="flex justify-between items-center bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm">
+            <div>
+              <span class="font-semibold text-gray-800">${item.produk}</span>
+              <span class="text-gray-400 text-xs block">${item.qty} x ${formatRupiah(item.harga)}</span>
+            </div>
+            <div class="flex items-center space-x-3">
+              <span class="font-bold text-gray-700">${formatRupiah(subtotal)}</span>
+              <button type="button" onclick="hapusDariKeranjang(${index})" class="text-red-500 hover:text-red-700 font-bold text-xs">Hapus</button>
+            </div>
+          </div>
+        `;
+
+        ringkasanHtml += `
+          <div class="flex justify-between text-xs text-gray-600 py-0.5">
+            <span>${item.produk} x${item.qty}</span>
+            <span>${formatRupiah(subtotal)}</span>
+          </div>
+        `;
+      });
+
+      ringkasanEl.innerHTML = ringkasanHtml;
+      totalEl.innerText = formatRupiah(total);
+    }
+
+    // --- PROSES SUBMIT PESANAN BARU ---
     function submitPesanan(e) {
       e.preventDefault();
+
+      if (keranjang.length === 0) {
+        alert('Keranjang masih kosong, tambahkan minimal 1 produk.');
+        return;
+      }
+
       const btn = document.getElementById('btnPesanan');
-      btn.innerText = 'Mengunggah...'; btn.disabled = true;
-      
-      const file = document.getElementById('file').files[0];
-      const reader = new FileReader();
-      reader.onload = async (ev) => {
-        const payload = {
+      btn.innerText = 'Mengirim Data...';
+      btn.disabled = true;
+      btn.classList.add('opacity-75', 'cursor-not-allowed');
+
+      var file = document.getElementById('file').files[0];
+      var reader = new FileReader();
+
+      reader.onload = function(ev) {
+        google.script.run.withSuccessHandler(function(res) {
+          showModal(res.status, res.message);
+          if (res.status === 'SUCCESS') {
+            document.getElementById('formPesan').reset();
+            keranjang = [];
+            renderKeranjang();
+          }
+          btn.innerText = 'Konfirmasi Pesanan';
+          btn.disabled = false;
+          btn.classList.remove('opacity-75', 'cursor-not-allowed');
+        }).simpanPesanan({
           namaCustomer: document.getElementById('nama').value,
           emailCustomer: document.getElementById('email').value,
           waCustomer: document.getElementById('wa').value,
-          produk: document.getElementById('produk').value,
+          items: keranjang.map(function(item) { return { produk: item.produk, qty: item.qty }; }),
           kodeReseller: document.getElementById('reseller').value,
-          fileData: ev.target.result.split(',')[1], fileType: file.type, fileName: file.name
-        };
-        const res = await callAPI('simpanPesanan', payload);
-        showModal(res.status, res.message);
-        if(res.status === 'SUCCESS') document.getElementById('formPesan').reset();
-        btn.innerText = 'Konfirmasi Pesanan'; btn.disabled = false;
+          fileData: ev.target.result.split(',')[1],
+          fileType: file.type, fileName: file.name
+        });
       };
-      if(file) reader.readAsDataURL(file);
+      if (file) reader.readAsDataURL(file);
     }
 
-    // Proses Klaim
-    async function cariPesananSistem() {
-      const kunci = document.getElementById('kunciCari').value;
-      if(!kunci) return;
-      document.getElementById('btnCari').innerText = '⏳';
+    // --- PROSES PENCARIAN GARANSI ---
+    function cariPesananSistem() {
+      var kunci = document.getElementById('kunciCari').value;
+      if (!kunci) return;
+
+      const btn = document.getElementById('btnCari');
       const msg = document.getElementById('msgCari');
-      msg.innerText = 'Mencari...'; msg.className = 'text-xs font-bold text-center mt-2 text-blue-600';
-      
-      const res = await callAPI('cariPesananSelesai', kunci);
-      document.getElementById('btnCari').innerText = 'Cari';
-      
-      if(res.status === 'SUCCESS') {
-        statePesananMemori = res.data;
-        const sel = document.getElementById('pilihPesanan');
-        sel.innerHTML = '<option value="">-- Pilih Transaksi --</option>';
-        statePesananMemori.forEach((p, i) => sel.innerHTML += `<option value="${i}">${p.idPesanan} - ${p.produk}</option>`);
-        document.getElementById('formKlaim').classList.remove('hidden');
-        msg.innerText = '';
-      } else {
-        document.getElementById('formKlaim').classList.add('hidden');
-        msg.innerText = res.message; msg.className = 'text-xs font-bold text-center mt-2 text-red-500';
-      }
+      btn.innerText = '⏳';
+      msg.innerText = 'Mencari data pesanan...';
+      msg.className = 'text-xs font-bold text-center mt-2 text-blue-600';
+
+      google.script.run.withSuccessHandler(function(res) {
+        btn.innerText = 'Cari';
+        if (res.status === 'SUCCESS') {
+          statePesanan = res.data;
+          var sel = document.getElementById('pilihPesanan');
+          sel.innerHTML = '<option value="">-- Pilih Transaksi yang Bermasalah --</option>';
+          statePesanan.forEach(function(p, index) {
+            sel.innerHTML += '<option value="'+index+'">' + p.idPesanan + ' - ' + p.produk + '</option>';
+          });
+          document.getElementById('formKlaim').classList.remove('hidden');
+          msg.innerText = '';
+        } else {
+          document.getElementById('formKlaim').classList.add('hidden');
+          msg.innerText = res.message;
+          msg.className = 'text-xs font-bold text-center mt-2 text-red-500';
+        }
+      }).cariPesananSelesai(kunci);
     }
 
-    async function submitKlaim(e) {
+    // --- PROSES SUBMIT KLAIM GARANSI ---
+    function submitKlaim(e) {
       e.preventDefault();
-      const idx = document.getElementById('pilihPesanan').value;
-      if(idx === "") return;
-      
-      const btn = document.getElementById('btnKlaim');
-      btn.innerText = 'Mengirim...'; btn.disabled = true;
+      var idx = document.getElementById('pilihPesanan').value;
+      if (idx === "") return;
 
-      const payload = {
-        idPesanan: statePesananMemori[idx].idPesanan, namaCustomer: statePesananMemori[idx].namaCustomer,
-        kodeReseller: statePesananMemori[idx].kodeReseller, keluhan: document.getElementById('keluhan').value
-      };
-      
-      const res = await callAPI('ajukanKlaimGaransi', payload);
-      showModal(res.status, res.message);
-      if(res.status === 'SUCCESS') { document.getElementById('formKlaim').reset(); document.getElementById('formKlaim').classList.add('hidden'); }
-      btn.innerText = 'Kirim Laporan Kendala'; btn.disabled = false;
+      var dataTerpilih = statePesanan[idx];
+      const btn = document.getElementById('btnKlaim');
+      btn.innerText = 'Mengirim Laporan...';
+      btn.disabled = true;
+
+      google.script.run.withSuccessHandler(function(res) {
+        showModal(res.status, res.message);
+        if (res.status === 'SUCCESS') {
+          document.getElementById('formKlaim').reset();
+          document.getElementById('formKlaim').classList.add('hidden');
+          document.getElementById('kunciCari').value = '';
+        }
+        btn.innerText = 'Kirim Laporan Kendala';
+        btn.disabled = false;
+      }).ajukanKlaimGaransi({
+        idPesanan: dataTerpilih.idPesanan,
+        namaCustomer: dataTerpilih.namaCustomer,
+        kodeReseller: dataTerpilih.kodeReseller,
+        keluhan: document.getElementById('keluhan').value
+      });
     }
   </script>
 </body>
