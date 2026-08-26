@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<!--
+  invoices.html
+  Diakses dengan: https://diginusstore.vercel.app/invoices.html?id=ORD-XXXXXXXX
+  Data diambil lewat /api/invoice (serverless function sendiri) — URL Apps Script
+  TIDAK ADA di kode ini, aman dari "View Page Source".
+-->
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invoice - Diginus Store</title>
+  <style>
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 13px; color: #334155; margin: 0; padding: 0; background: #f1f5f9; }
+    .wrapper { max-width: 700px; margin: 0 auto; padding: 24px; }
+    .card { background: #fff; border-radius: 10px; padding: 32px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .top-accent { height: 6px; background: #4f46e5; border-radius: 10px 10px 0 0; margin: -32px -32px 24px -32px; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px; }
+    .company-name { font-size: 16px; font-weight: bold; color: #0f172a; }
+    .company-detail { font-size: 11px; color: #64748b; line-height: 1.5; margin-top: 4px; }
+    .invoice-title { text-align: right; }
+    .invoice-title h1 { font-size: 20px; margin: 0; color: #4f46e5; }
+    .invoice-title p { margin: 4px 0 0; font-size: 11px; color: #64748b; }
+    .status-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 10px; font-weight: bold; margin-top: 6px; }
+    .status-selesai { background: #dcfce7; color: #15803d; }
+    .status-lain { background: #fef9c3; color: #a16207; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    th { background: #4f46e5; color: #fff; text-align: left; padding: 8px 10px; font-size: 10px; text-transform: uppercase; }
+    td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; }
+    .text-right { text-align: right; }
+    .totals { width: 260px; margin-left: auto; }
+    .totals td { border: none; padding: 4px 10px; }
+    .totals .grand td { font-weight: bold; font-size: 14px; color: #4f46e5; border-top: 2px solid #4f46e5; padding-top: 8px; }
+    .pesan { text-align: center; padding: 60px 20px; color: #64748b; }
+    .pesan.error { color: #dc2626; }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div id="konten" class="card">
+      <div class="pesan">Memuat invoice...</div>
+    </div>
+  </div>
+
+  <script>
+    var params = new URLSearchParams(window.location.search);
+    var idPesanan = params.get('id') || params.get('id_pesanan');
+    var kontenEl = document.getElementById('konten');
+
+    function formatRupiah(angka) {
+      return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+    }
+
+    if (!idPesanan) {
+      kontenEl.innerHTML = '<div class="pesan error">ID Pesanan tidak ditemukan di URL.<br>Pastikan link berbentuk ?id=ORD-XXXXXXXX</div>';
+    } else {
+      fetch('/api/invoice?id=' + encodeURIComponent(idPesanan))
+        .then(function(res) { return res.json(); })
+        .then(function(res) {
+          if (res.status !== 'SUCCESS') {
+            kontenEl.innerHTML = '<div class="pesan error">' + (res.message || 'Invoice tidak ditemukan.') + '</div>';
+            return;
+          }
+          renderInvoice(res.data);
+        })
+        .catch(function(err) {
+          kontenEl.innerHTML = '<div class="pesan error">Gagal memuat invoice: ' + err + '</div>';
+        });
+    }
+
+    function renderInvoice(d) {
+      var statusClass = String(d.info.status).toLowerCase() === 'selesai' ? 'status-selesai' : 'status-lain';
+
+      var itemsHtml = d.items.map(function(item) {
+        return '<tr>' +
+          '<td>' + item.produk + '</td>' +
+          '<td class="text-right">' + item.qty + '</td>' +
+          '<td class="text-right">' + formatRupiah(item.harga) + '</td>' +
+          '<td class="text-right">' + formatRupiah(item.subtotal) + '</td>' +
+          '</tr>';
+      }).join('');
+
+      kontenEl.innerHTML =
+        '<div class="top-accent"></div>' +
+        '<div class="header">' +
+          '<div>' +
+            '<div class="company-name">' + (d.namaPerusahaan || '') + '</div>' +
+            '<div class="company-detail">' + (d.alamatPerusahaan || '') + '<br>' + (d.kontakPerusahaan || '') + '</div>' +
+          '</div>' +
+          '<div class="invoice-title">' +
+            '<h1>INVOICE</h1>' +
+            '<p>No: ' + d.nomorInvoice + '</p>' +
+            '<p>' + d.info.tanggal + '</p>' +
+            '<span class="status-badge ' + statusClass + '">' + d.info.status + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div><b>' + d.info.nama + '</b><br><span style="color:#64748b">' + d.info.email + ' &middot; ' + d.info.wa + '</span></div>' +
+        '<table><thead><tr><th>Produk</th><th class="text-right">Qty</th><th class="text-right">Harga</th><th class="text-right">Subtotal</th></tr></thead>' +
+        '<tbody>' + itemsHtml + '</tbody></table>' +
+        '<table class="totals">' +
+          '<tr><td>Subtotal</td><td class="text-right">' + formatRupiah(d.subtotal) + '</td></tr>' +
+          '<tr><td>Pajak (' + d.pajakPersen + '%)</td><td class="text-right">' + formatRupiah(d.nilaiPajak) + '</td></tr>' +
+          '<tr class="grand"><td>Total</td><td class="text-right">' + formatRupiah(d.totalAkhir) + '</td></tr>' +
+        '</table>';
+    }
+  </script>
+</body>
+</html>

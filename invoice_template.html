@@ -34,10 +34,22 @@
   .company-detail { font-size: 11px; color: #64748b; line-height: 1.6; }
   
   .invoice-title { font-size: 28px; font-weight: bold; color: #4f46e5; margin: 0 0 8px 0; letter-spacing: 1px; }
-  .invoice-meta-table { border-collapse: collapse; float: right; }
-  .invoice-meta-table td { padding: 3px 0; font-size: 12px; }
-  .invoice-meta-table td.label { color: #64748b; text-align: right; padding-right: 12px; font-weight: bold; }
-  .invoice-meta-table td.value { color: #0f172a; text-align: right; }
+  
+  /* PERBAIKAN DI SINI: Bagian Meta Table (Kanan Atas) */
+  .invoice-meta-table { border-collapse: collapse; float: right; max-width: 100%; }
+  .invoice-meta-table td { padding: 4px 0; font-size: 12px; vertical-align: top; }
+  .invoice-meta-table td.label { 
+    color: #64748b; 
+    text-align: right; 
+    padding-right: 12px; 
+    font-weight: bold; 
+    white-space: nowrap; /* Mencegah label (NO. INVOICE) terpotong/turun baris */
+  }
+  .invoice-meta-table td.value { 
+    color: #0f172a; 
+    text-align: right; 
+    word-break: break-word; /* Membiarkan nomor invoice yang panjang turun baris dengan rapi */
+  }
 
   .section-label { font-size: 10px; text-transform: uppercase; color: #94a3b8; letter-spacing: 1px; margin-bottom: 6px; font-weight: bold; }
   .client-name { font-size: 14px; font-weight: bold; color: #0f172a; margin: 0 0 4px 0; }
@@ -68,6 +80,11 @@
 
   .signature-section { margin-top: 60px; width: 100%; }
   .signature-table { width: 100%; border-collapse: collapse; }
+
+  .qr-box { width: 160px; text-align: center; float: left; }
+  .qr-box img { width: 90px; height: 90px; display: block; margin: 0 auto; }
+  .qr-box p { margin: 8px 0 0; font-size: 9px; color: #94a3b8; line-height: 1.4; }
+
   .signature-box { width: 220px; text-align: center; float: right; }
   .signature-box p { margin: 0; color: #64748b; font-size: 12px; }
   
@@ -91,9 +108,9 @@
     <!-- HEADER SECTION -->
     <table class="layout-table">
       <tr>
-        <td style="width: 60%;">
+        <td style="width: 50%;">
           <? if (pengaturan.LogoUrl) { ?>
-            <img class="logo" src="<?= pengaturan.LogoUrl ?>">
+            <img class="logo" src="https://lh3.googleusercontent.com/d/1yjRXeLmIRBYYKNAL0F4d2UimVU0PowZk">
           <? } ?>
           <div class="company-name"><?= pengaturan.NamaPerusahaan ?></div>
           <div class="company-detail">
@@ -101,7 +118,7 @@
             <?= pengaturan.Kontak ?>
           </div>
         </td>
-        <td style="width: 40%; text-align: right;">
+        <td style="width: 50%; text-align: right;">
           <h1 class="invoice-title">INVOICE</h1>
           <table class="invoice-meta-table">
             <tr>
@@ -135,6 +152,7 @@
       </tr>
     </table>
 
+    <!-- Sisa kode tabel item dan tanda tangan tetap sama... -->
     <!-- ITEMS TABLE -->
     <table class="items-table">
       <thead>
@@ -176,17 +194,26 @@
       <div class="clearfix"></div>
     </div>
 
-    <!-- SIGNATURE SECTION -->
+    <!-- SIGNATURE + QR SECTION -->
     <div class="signature-section">
+
+      <div class="qr-box">
+        <? if (qrImageUrl) { ?>
+          <img src="<?= qrImageUrl ?>">
+          <p>Scan untuk<br>verifikasi invoice ini</p>
+        <? } ?>
+      </div>
+
       <div class="signature-box">
         <p>Hormat kami,</p>
         <div class="sign-area">
-          <? if (pengaturan.CapUrl) { ?><img class="stamp" src="<?= pengaturan.CapUrl ?>"><? } ?>
-          <? if (pengaturan.TtdUrl) { ?><img class="ttd" src="<?= pengaturan.TtdUrl ?>"><? } ?>
+          <? if (pengaturan.CapUrl) { ?><img class="stamp" src="https://lh3.googleusercontent.com/d/1dkX5wXBER27TBUEvn0ZVdl0VcL9TqaA7"><? } ?>
+          <? if (pengaturan.TtdUrl) { ?><img class="ttd" src="https://lh3.googleusercontent.com/d/1GPg42A0WyrsOsRtdkoNN-E9EMH85p6mS"><? } ?>
         </div>
         <div class="signature-name"><?= pengaturan.NamaPenandatangan ?></div>
         <div class="signature-role"><?= pengaturan.JabatanPenandatangan ?></div>
       </div>
+
       <div class="clearfix"></div>
     </div>
 
