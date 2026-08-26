@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  /* 
+    Desain Minimalis Modern
+    Menggunakan palet warna ala Tailwind CSS (Slate & Indigo) 
+  */
+  body { 
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; 
+    font-size: 12px; 
+    color: #334155; 
+    margin: 0; 
+    padding: 0; 
+  }
+  
+  .top-accent {
+    height: 8px;
+    background-color: #4f46e5; /* Aksen Indigo */
+    width: 100%;
+  }
+
+  .invoice-wrapper {
+    padding: 40px;
+    background: #ffffff;
+  }
+
+  /* Layout Table untuk kompatibilitas 100% dengan GAS PDF Converter */
+  .layout-table { width: 100%; border-collapse: collapse; margin-bottom: 35px; }
+  .layout-table td { vertical-align: top; }
+  
+  .logo { max-height: 60px; max-width: 180px; margin-bottom: 12px; }
+  .company-name { font-size: 18px; font-weight: bold; color: #0f172a; margin-bottom: 4px; }
+  .company-detail { font-size: 11px; color: #64748b; line-height: 1.6; }
+  
+  .invoice-title { font-size: 28px; font-weight: bold; color: #4f46e5; margin: 0 0 8px 0; letter-spacing: 1px; }
+  .invoice-meta-table { border-collapse: collapse; float: right; }
+  .invoice-meta-table td { padding: 3px 0; font-size: 12px; }
+  .invoice-meta-table td.label { color: #64748b; text-align: right; padding-right: 12px; font-weight: bold; }
+  .invoice-meta-table td.value { color: #0f172a; text-align: right; }
+
+  .section-label { font-size: 10px; text-transform: uppercase; color: #94a3b8; letter-spacing: 1px; margin-bottom: 6px; font-weight: bold; }
+  .client-name { font-size: 14px; font-weight: bold; color: #0f172a; margin: 0 0 4px 0; }
+  .client-detail { font-size: 12px; color: #64748b; line-height: 1.5; }
+
+  .items-table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+  .items-table th { background: #4f46e5; color: #ffffff; text-align: left; padding: 12px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .items-table th.first { border-top-left-radius: 6px; border-bottom-left-radius: 6px; }
+  .items-table th.last { border-top-right-radius: 6px; border-bottom-right-radius: 6px; }
+  .items-table td { padding: 12px; border-bottom: 1px solid #e2e8f0; color: #334155; }
+  .items-table th.text-right, .items-table td.text-right { text-align: right; }
+
+  .totals-container { width: 100%; }
+  .totals-table { width: 320px; float: right; border-collapse: collapse; }
+  .totals-table td { padding: 8px 12px; font-size: 12px; color: #64748b; }
+  .totals-table td.val { color: #0f172a; text-align: right; font-weight: bold; }
+  .totals-table tr.grand-total td { 
+    background-color: #f8fafc; 
+    color: #4f46e5; 
+    font-size: 16px; 
+    font-weight: bold; 
+    border-top: 2px solid #4f46e5; 
+    border-bottom: 2px solid #e2e8f0;
+    padding: 14px 12px; 
+  }
+
+  .clearfix { clear: both; }
+
+  .signature-section { margin-top: 60px; width: 100%; }
+  .signature-table { width: 100%; border-collapse: collapse; }
+  .signature-box { width: 220px; text-align: center; float: right; }
+  .signature-box p { margin: 0; color: #64748b; font-size: 12px; }
+  
+  .sign-area { position: relative; height: 80px; margin: 10px 0; }
+  .stamp { position: absolute; top: -5px; left: 10px; width: 100px; opacity: 0.8; z-index: 1; }
+  .ttd { position: relative; max-height: 70px; z-index: 2; }
+  
+  .signature-name { font-size: 14px; font-weight: bold; color: #0f172a; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin-bottom: 4px; }
+  .signature-role { font-size: 11px; color: #64748b; }
+
+  .footer-note { margin-top: 50px; padding-top: 16px; border-top: 1px solid #f1f5f9; font-size: 10px; color: #94a3b8; text-align: center; }
+</style>
+</head>
+<body>
+
+  <!-- Aksen baris warna di ujung atas -->
+  <div class="top-accent"></div>
+
+  <div class="invoice-wrapper">
+    
+    <!-- HEADER SECTION -->
+    <table class="layout-table">
+      <tr>
+        <td style="width: 60%;">
+          <? if (pengaturan.LogoUrl) { ?>
+            <img class="logo" src="<?= pengaturan.LogoUrl ?>">
+          <? } ?>
+          <div class="company-name"><?= pengaturan.NamaPerusahaan ?></div>
+          <div class="company-detail">
+            <?= pengaturan.Alamat ?><br>
+            <?= pengaturan.Kontak ?>
+          </div>
+        </td>
+        <td style="width: 40%; text-align: right;">
+          <h1 class="invoice-title">INVOICE</h1>
+          <table class="invoice-meta-table">
+            <tr>
+              <td class="label">NO. INVOICE</td>
+              <td class="value">#<?= nomorInvoice ?></td>
+            </tr>
+            <tr>
+              <td class="label">TANGGAL</td>
+              <td class="value"><?= tanggalInvoice ?></td>
+            </tr>
+            <tr>
+              <td class="label">ID PESANAN</td>
+              <td class="value"><?= info.idPesanan ?></td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+
+    <!-- CLIENT INFO SECTION -->
+    <table class="layout-table" style="margin-bottom: 24px;">
+      <tr>
+        <td style="background: #f8fafc; padding: 16px; border-radius: 6px; border-left: 4px solid #4f46e5;">
+          <div class="section-label">Ditagihkan Kepada:</div>
+          <div class="client-name"><?= info.nama ?></div>
+          <div class="client-detail">
+            <?= info.email ?><br>
+            <?= info.wa ?>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- ITEMS TABLE -->
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th class="first">Produk / Layanan</th>
+          <th class="text-right">Qty</th>
+          <th class="text-right">Harga Satuan</th>
+          <th class="text-right last">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <? for (var i = 0; i < items.length; i++) { ?>
+          <tr>
+            <td><strong><?= items[i].produk ?></strong></td>
+            <td class="text-right"><?= items[i].qty ?></td>
+            <td class="text-right">Rp <?= items[i].harga.toLocaleString('id-ID') ?></td>
+            <td class="text-right">Rp <?= items[i].subtotal.toLocaleString('id-ID') ?></td>
+          </tr>
+        <? } ?>
+      </tbody>
+    </table>
+
+    <!-- TOTALS SECTION -->
+    <div class="totals-container">
+      <table class="totals-table">
+        <tr>
+          <td>Subtotal</td>
+          <td class="val">Rp <?= subtotal.toLocaleString('id-ID') ?></td>
+        </tr>
+        <tr>
+          <td>Pajak (<?= pajakPersen ?>%)</td>
+          <td class="val">Rp <?= nilaiPajak.toLocaleString('id-ID') ?></td>
+        </tr>
+        <tr class="grand-total">
+          <td>Total Tagihan</td>
+          <td class="val">Rp <?= totalAkhir.toLocaleString('id-ID') ?></td>
+        </tr>
+      </table>
+      <div class="clearfix"></div>
+    </div>
+
+    <!-- SIGNATURE SECTION -->
+    <div class="signature-section">
+      <div class="signature-box">
+        <p>Hormat kami,</p>
+        <div class="sign-area">
+          <? if (pengaturan.CapUrl) { ?><img class="stamp" src="<?= pengaturan.CapUrl ?>"><? } ?>
+          <? if (pengaturan.TtdUrl) { ?><img class="ttd" src="<?= pengaturan.TtdUrl ?>"><? } ?>
+        </div>
+        <div class="signature-name"><?= pengaturan.NamaPenandatangan ?></div>
+        <div class="signature-role"><?= pengaturan.JabatanPenandatangan ?></div>
+      </div>
+      <div class="clearfix"></div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer-note">
+      Invoice ini diterbitkan secara otomatis oleh sistem <?= pengaturan.NamaPerusahaan ?> dan sah meskipun tanpa tanda tangan basah.
+    </div>
+
+  </div>
+</body>
+</html>
