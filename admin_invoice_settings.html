@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <!--
-  FILE BARU: admin_invoice_settings.html
-  Buat file HTML baru di Apps Script (nama bebas, mis. "admin_invoice_settings"),
-  lalu deploy sebagai Web App terpisah, atau gabungkan isi <body> nya ke
-  panel admin yang sudah kamu punya.
+  VERSI BARU: admin_invoice_settings.html
+  Dipakai untuk hosting statis di Vercel (diginusstore.vercel.app), bukan lewat
+  Apps Script HtmlService — jadi pakai fetch() ke Web App, bukan google.script.run.
+
+  WAJIB: isi WEBAPP_URL di bawah dengan URL deploy Web App Apps Script kamu,
+  contoh: https://script.google.com/macros/s/AKfycb.../exec
 -->
 <html>
 <head>
@@ -45,6 +47,23 @@
   </div>
 
   <script>
+    // ==========================================
+    // GANTI dengan URL Web App Apps Script kamu
+    // Deploy > Manage deployments > salin URL yang berakhiran /exec
+    // ==========================================
+    var WEBAPP_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_DEPLOYMENT_ID/exec';
+
+    // Panggil doPost di Apps Script. Content-Type text/plain sengaja dipakai
+    // supaya browser TIDAK mengirim preflight OPTIONS (Apps Script Web App
+    // tidak menangani OPTIONS, jadi kalau pakai application/json akan CORS error).
+    function callAPI(action, payload) {
+      return fetch(WEBAPP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: action, payload: payload })
+      }).then(function(res) { return res.json(); });
+    }
+
     var fieldList = [
       { key: 'NamaPerusahaan', label: 'Nama Perusahaan' },
       { key: 'Alamat', label: 'Alamat' },
@@ -65,12 +84,14 @@
     });
 
     function muatPengaturan() {
-      google.script.run.withSuccessHandler(function(data) {
+      callAPI('getPengaturanInvoice', {}).then(function(data) {
         fieldList.forEach(function(f) {
           var el = document.getElementById('field_' + f.key);
           if (el) el.value = data[f.key] || '';
         });
-      }).getPengaturanInvoice();
+      }).catch(function(err) {
+        console.error(err);
+      });
     }
 
     function simpanPengaturan() {
@@ -80,11 +101,18 @@
       var btn = document.getElementById('btnSimpan');
       btn.innerText = 'Menyimpan...'; btn.disabled = true;
 
-      google.script.run.withSuccessHandler(function(res) {
-        document.getElementById('msgSimpan').innerText = res.message;
-        document.getElementById('msgSimpan').className = 'text-xs font-bold text-center ' + (res.status === 'SUCCESS' ? 'text-green-600' : 'text-red-500');
-        btn.innerText = 'Simpan Pengaturan'; btn.disabled = false;
-      }).adminSimpanPengaturanInvoice({ kunciAdmin: document.getElementById('kunciAdmin').value, pengaturan: pengaturan });
+      callAPI('adminSimpanPengaturanInvoice', { kunciAdmin: document.getElementById('kunciAdmin').value, pengaturan: pengaturan })
+        .then(function(res) {
+          document.getElementById('msgSimpan').innerText = res.message;
+          document.getElementById('msgSimpan').className = 'text-xs font-bold text-center ' + (res.status === 'SUCCESS' ? 'text-green-600' : 'text-red-500');
+        })
+        .catch(function(err) {
+          document.getElementById('msgSimpan').innerText = 'Gagal terhubung ke server: ' + err;
+          document.getElementById('msgSimpan').className = 'text-xs font-bold text-center text-red-500';
+        })
+        .finally(function() {
+          btn.innerText = 'Simpan Pengaturan'; btn.disabled = false;
+        });
     }
 
     function uploadAset() {
@@ -96,14 +124,18 @@
 
       var reader = new FileReader();
       reader.onload = function(ev) {
-        google.script.run.withSuccessHandler(function(res) {
-          document.getElementById('msgUpload').innerText = res.message;
-          document.getElementById('msgUpload').className = 'text-xs font-bold text-center ' + (res.status === 'SUCCESS' ? 'text-green-600' : 'text-red-500');
-          btn.innerText = 'Upload'; btn.disabled = false;
-        }).adminUploadAsetInvoice({
+        callAPI('adminUploadAsetInvoice', {
           kunciAdmin: document.getElementById('kunciAdmin').value,
           fileData: ev.target.result.split(',')[1],
           fileType: file.type, fileName: file.name, jenis: jenis
+        }).then(function(res) {
+          document.getElementById('msgUpload').innerText = res.message;
+          document.getElementById('msgUpload').className = 'text-xs font-bold text-center ' + (res.status === 'SUCCESS' ? 'text-green-600' : 'text-red-500');
+        }).catch(function(err) {
+          document.getElementById('msgUpload').innerText = 'Gagal terhubung ke server: ' + err;
+          document.getElementById('msgUpload').className = 'text-xs font-bold text-center text-red-500';
+        }).finally(function() {
+          btn.innerText = 'Upload'; btn.disabled = false;
         });
       };
       reader.readAsDataURL(file);
@@ -115,11 +147,18 @@
       var btn = document.getElementById('btnResend');
       btn.innerText = 'Mengirim...'; btn.disabled = true;
 
-      google.script.run.withSuccessHandler(function(res) {
-        document.getElementById('msgResend').innerText = res.message;
-        document.getElementById('msgResend').className = 'text-xs font-bold text-center ' + (res.status === 'SUCCESS' ? 'text-green-600' : 'text-red-500');
-        btn.innerText = 'Kirim Ulang ke Email Customer'; btn.disabled = false;
-      }).adminKirimUlangInvoice({ kunciAdmin: document.getElementById('kunciAdmin').value, idPesanan: id });
+      callAPI('adminKirimUlangInvoice', { kunciAdmin: document.getElementById('kunciAdmin').value, idPesanan: id })
+        .then(function(res) {
+          document.getElementById('msgResend').innerText = res.message;
+          document.getElementById('msgResend').className = 'text-xs font-bold text-center ' + (res.status === 'SUCCESS' ? 'text-green-600' : 'text-red-500');
+        })
+        .catch(function(err) {
+          document.getElementById('msgResend').innerText = 'Gagal terhubung ke server: ' + err;
+          document.getElementById('msgResend').className = 'text-xs font-bold text-center text-red-500';
+        })
+        .finally(function() {
+          btn.innerText = 'Kirim Ulang ke Email Customer'; btn.disabled = false;
+        });
     }
   </script>
 </body>
