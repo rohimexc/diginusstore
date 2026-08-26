@@ -438,5 +438,20 @@
       });
     }
   </script>
+
+  <script>
+  // ==========================================
+  // REDIRECT QR INVOICE — taruh paling atas, sebelum script lain
+  // Kalau halaman diakses dengan ?id_pesanan=..., langsung tampilkan PDF invoice-nya
+  // ==========================================
+  (function() {
+    var params = new URLSearchParams(window.location.search);
+    var idPesanan = params.get('id_pesanan');
+    if (idPesanan) {
+      var WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxmNDURYW7mU3TrhJHOVCflBQRks4yzbPlUooa4vUI8Bs2ZzN5QPApG2Ki7D9XE9-M/exec'; // GANTI sesuai URL Web App kamu
+      window.location.replace(WEBAPP_URL + '?id_pesanan=' + encodeURIComponent(idPesanan));
+    }
+  })();
+ </script>
 </body>
 </html>
