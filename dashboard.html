@@ -139,7 +139,7 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxmNDURYW7mU3TrhJHOVCflBQRks4yzbPlUooa4vUI8Bs2ZzN5QPApG2Ki7D9XE9-M/exec'; 
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwquRuvUVaQx6BEGkmKRo-gDmB55pWV7HWc4xVl83by5kn_h9JeYj1jvan0aQssjDmR/exec'; 
 
     let sessionRole = '';
     let sessionActiveCode = '';
@@ -265,7 +265,10 @@
       const tPesan = document.getElementById('tabelPesanan'); tPesan.innerHTML = '';
       if(data.pesanan.length === 0) tPesan.innerHTML = `<tr><td colspan="4" class="px-6 py-4 text-center text-gray-400">Belum ada transaksi.</td></tr>`;
       else data.pesanan.forEach(p => {
-        let act = p.status === 'Selesai' ? `<span class="px-2 py-1 bg-green-100 text-green-700 rounded-md text-xs font-bold">Selesai</span>` : `<button onclick="resellerTandaiSelesai('${p.idPesanan}')" class="px-2 py-1 bg-blue-600 text-white rounded-md text-xs font-bold">Selesaikan</button>`;
+        let act = p.status === 'Selesai'
+          ? `<span class="px-2 py-1 bg-green-100 text-green-700 rounded-md text-xs font-bold block mb-1">Selesai</span>
+             <button onclick="kirimKuitansiReseller('${p.idPesanan}')" class="px-2 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded-md text-xs font-bold">Kirim Kuitansi</button>`
+          : `<button onclick="resellerTandaiSelesai('${p.idPesanan}')" class="px-2 py-1 bg-blue-600 text-white rounded-md text-xs font-bold">Selesaikan</button>`;
         tPesan.innerHTML += `<tr><td class="px-6 py-3 text-gray-500">${p.tanggal}</td><td class="px-6 py-3 font-semibold">${p.namaCustomer}</td><td class="px-6 py-3 text-gray-500">${p.produk}</td><td class="px-6 py-3 text-center">${act}</td></tr>`;
       });
 
@@ -282,6 +285,12 @@
       const res = await callAPI('resellerTandaiSelesai', { idPesanan: idPesanan, kodeReseller: sessionActiveCode });
       alert(res.message);
       if(res.status === 'SUCCESS') refreshResellerData();
+    }
+
+    async function kirimKuitansiReseller(idPesanan) {
+      if (!confirm('Kirim kuitansi pembayaran ke email customer?')) return;
+      const res = await callAPI('kirimKuitansi', { idPesanan: idPesanan, kodeReseller: sessionActiveCode });
+      alert(res.message);
     }
 
     async function tarikDana(e) {

@@ -6,7 +6,7 @@
 // WAJIB: di Vercel Dashboard > Project Settings > Environment Variables,
 // tambahkan variable:
 //   Name  : APPS_SCRIPT_URL
-//   Value : https://script.google.com/macros/s/AKfycbxmNDURYW7mU3TrhJHOVCflBQRks4yzbPlUooa4vUI8Bs2ZzN5QPApG2Ki7D9XE9-M/exec
+//   Value : https://script.google.com/macros/s/AKfycbwquRuvUVaQx6BEGkmKRo-gDmB55pWV7HWc4xVl83by5kn_h9JeYj1jvan0aQssjDmR/exec
 // Lalu redeploy. Dengan cara ini URL Apps Script TIDAK PERNAH ada di kode
 // yang dikirim ke browser — cuma ada di server Vercel.
 // ==========================================

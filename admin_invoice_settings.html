@@ -44,6 +44,14 @@
       <button onclick="kirimUlangInvoice()" id="btnResend" class="w-full bg-green-600 hover:bg-green-700 text-white p-3 rounded-xl font-bold">Kirim Ulang ke Email Customer</button>
       <p id="msgResend" class="text-xs font-bold text-center"></p>
     </div>
+    <!-- TAMBAHKAN div ini di admin_invoice_settings.html, setelah bagian "Kirim Ulang Invoice" -->
+    <div class="border-t pt-6 space-y-3">
+      <h3 class="font-bold text-gray-800">Kirim Kuitansi (Admin)</h3>
+      <p class="text-xs text-gray-500">Hanya bisa dikirim jika status pesanan sudah "Selesai".</p>
+      <input type="text" id="idPesananKuitansi" placeholder="ID Pesanan (Contoh: ORD-XXXXXXXX)" class="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl text-sm">
+      <button onclick="kirimKuitansiAdmin()" id="btnKuitansi" class="w-full bg-amber-600 hover:bg-amber-700 text-white p-3 rounded-xl font-bold">Kirim Kuitansi ke Email Customer</button>
+      <p id="msgKuitansi" class="text-xs font-bold text-center"></p>
+    </div>
   </div>
 
   <script>
@@ -51,7 +59,7 @@
     // GANTI dengan URL Web App Apps Script kamu
     // Deploy > Manage deployments > salin URL yang berakhiran /exec
     // ==========================================
-    var WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxmNDURYW7mU3TrhJHOVCflBQRks4yzbPlUooa4vUI8Bs2ZzN5QPApG2Ki7D9XE9-M/exec';
+    var WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwquRuvUVaQx6BEGkmKRo-gDmB55pWV7HWc4xVl83by5kn_h9JeYj1jvan0aQssjDmR/exec';
 
     // Panggil doPost di Apps Script. Content-Type text/plain sengaja dipakai
     // supaya browser TIDAK mengirim preflight OPTIONS (Apps Script Web App
@@ -158,6 +166,26 @@
         })
         .finally(function() {
           btn.innerText = 'Kirim Ulang ke Email Customer'; btn.disabled = false;
+        });
+    }
+    // TAMBAHKAN fungsi ini ke dalam <script> yang sudah ada di admin_invoice_settings.html
+    function kirimKuitansiAdmin() {
+      var id = document.getElementById('idPesananKuitansi').value;
+      if (!id) return;
+      var btn = document.getElementById('btnKuitansi');
+      btn.innerText = 'Mengirim...'; btn.disabled = true;
+    
+      callAPI('kirimKuitansi', { kunciAdmin: document.getElementById('kunciAdmin').value, idPesanan: id })
+        .then(function(res) {
+          document.getElementById('msgKuitansi').innerText = res.message;
+          document.getElementById('msgKuitansi').className = 'text-xs font-bold text-center ' + (res.status === 'SUCCESS' ? 'text-green-600' : 'text-red-500');
+        })
+        .catch(function(err) {
+          document.getElementById('msgKuitansi').innerText = 'Gagal terhubung ke server: ' + err;
+          document.getElementById('msgKuitansi').className = 'text-xs font-bold text-center text-red-500';
+        })
+        .finally(function() {
+          btn.innerText = 'Kirim Kuitansi ke Email Customer'; btn.disabled = false;
         });
     }
   </script>

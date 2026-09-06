@@ -163,7 +163,7 @@
     // KONFIGURASI - GANTI DENGAN URL WEB APP GAS KAMU
     // (Deploy > Manage deployments > Web app > Copy URL, harus berakhiran /exec)
     // ==========================================
-    const GAS_URL = 'https://script.google.com/macros/s/AKfycbxmNDURYW7mU3TrhJHOVCflBQRks4yzbPlUooa4vUI8Bs2ZzN5QPApG2Ki7D9XE9-M/exec';
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbwquRuvUVaQx6BEGkmKRo-gDmB55pWV7HWc4xVl83by5kn_h9JeYj1jvan0aQssjDmR/exec';
 
     // State Global
     let statePesanan = [];
@@ -448,7 +448,7 @@
     var params = new URLSearchParams(window.location.search);
     var idPesanan = params.get('id_pesanan');
     if (idPesanan) {
-      var WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxmNDURYW7mU3TrhJHOVCflBQRks4yzbPlUooa4vUI8Bs2ZzN5QPApG2Ki7D9XE9-M/exec'; // GANTI sesuai URL Web App kamu
+      var WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwquRuvUVaQx6BEGkmKRo-gDmB55pWV7HWc4xVl83by5kn_h9JeYj1jvan0aQssjDmR/exec'; // GANTI sesuai URL Web App kamu
       window.location.replace(WEBAPP_URL + '?id_pesanan=' + encodeURIComponent(idPesanan));
     }
   })();
