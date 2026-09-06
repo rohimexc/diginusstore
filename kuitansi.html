@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<!--
+  kuitansi.html
+  Diakses dengan: https://diginusstore.vercel.app/kuitansi.html?id=ORD-XXXXXXXX&kv=KODEVERIFIKASI
+  Halaman frontend untuk validasi dan menampilkan kuitansi elektronik.
+-->
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verifikasi Kuitansi - Diginus Store</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f1f5f9; /* Slate 100 */
+      margin: 0;
+      padding: 24px 16px;
+      color: #334155;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrapper {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+      padding: 48px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+
+    .top-accent {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #2563eb, #059669);
+      z-index: 2;
+    }
+    
+    .top-accent.error {
+      background: linear-gradient(90deg, #ef4444, #b91c1c);
+    }
+
+    .watermark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-30deg);
+      font-size: 100px;
+      font-weight: 800;
+      color: rgba(5, 150, 105, 0.03);
+      letter-spacing: 12px;
+      z-index: 1;
+      pointer-events: none;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .content-relative {
+      position: relative;
+      z-index: 2;
+    }
+
+    .status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      margin-bottom: 32px;
+    }
+    .status-banner.valid {
+      background: #ecfdf5;
+      color: #059669;
+      border: 1px solid #a7f3d0;
+    }
+    .status-banner.invalid {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+
+    .header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 32px;
+    }
+    .company-name {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #0f172a;
+      text-transform: uppercase;
+    }
+    .company-detail {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 6px;
+    }
+
+    .title-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 32px;
+    }
+    .title-box h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 8px;
+      margin: 0;
+      color: #0f172a;
+      text-transform: uppercase;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: auto auto;
+      gap: 24px;
+      text-align: right;
+    }
+    .meta-item { display: flex; flex-direction: column; }
+    .meta-item .label { font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .meta-item .value { font-size: 13px; font-weight: 700; color: #0f172a; }
+
+    .receipt-info-card {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .info-row {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      align-items: baseline;
+      margin-bottom: 16px;
+    }
+    .info-row:last-child { margin-bottom: 0; }
+    .info-label { color: #64748b; font-weight: 500; font-size: 12px; }
+    .info-value { font-size: 14px; font-weight: 600; color: #0f172a; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; }
+    .info-value.amount { font-size: 16px; font-weight: 700; color: #059669; border-bottom: 1px solid #34d399; }
+
+    .terbilang-box {
+      border-left: 4px solid #2563eb;
+      background: #eff6ff;
+      padding: 14px 18px;
+      border-radius: 0 6px 6px 0;
+      font-size: 12px;
+      color: #1e3a8a;
+      margin: 0 0 32px 0;
+      line-height: 1.5;
+    }
+    .terbilang-box b { font-style: italic; font-size: 13px; }
+
+    table.items {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin: 0 0 24px 0;
+      font-size: 13px;
+    }
+    table.items th {
+      background: #f1f5f9;
+      color: #475569;
+      padding: 12px;
+      text-align: left;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid #cbd5e1;
+    }
+    table.items th:first-child { border-radius: 6px 0 0 0; }
+    table.items th:last-child { border-radius: 0 6px 0 0; }
+    table.items td {
+      padding: 14px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #334155;
+    }
+    table.items tr:last-child td { border-bottom: none; }
+    .text-right { text-align: right !important; }
+    .font-medium { font-weight: 500; color: #0f172a; }
+
+    .summary-section {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 32px;
+    }
+    .total-lunas {
+      background-color: #059669;
+      color: #ffffff;
+      padding: 14px 24px;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.2);
+    }
+
+    .security-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 14px 20px;
+      border-radius: 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+    }
+    .security-strip .label {
+      letter-spacing: 1.5px;
+      color: #94a3b8;
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .security-strip .code { font-weight: bold; letter-spacing: 4px; color: #38bdf8; }
+
+    .loading-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #64748b;
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .error-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #dc2626;
+      font-weight: 600;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 640px) {
+      .card { padding: 24px 16px; }
+      .title-section { flex-direction: column; align-items: flex-start; gap: 20px; }
+      .meta-grid { text-align: left; grid-template-columns: 1fr; gap: 12px; }
+      .info-row { grid-template-columns: 1fr; gap: 4px; }
+      .info-value { padding-bottom: 8px; }
+      .security-strip { flex-direction: column; gap: 8px; text-align: center; }
+      .total-lunas { width: 100%; justify-content: space-between; box-sizing: border-box; }
+    }
+  </style>
+</head>
+<body>
+  
+  <div class="wrapper">
+    <!-- Kontainer utama kuitansi -->
+    <div class="card" id="konten">
+      <div class="top-accent"></div>
+      <div class="loading-state">
+        <svg style="width: 24px; height: 24px; margin: 0 auto 12px; animation: spin 1s linear infinite; color: #2563eb;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" style="opacity: 0.25;"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        Memverifikasi dokumen elektronik...
+      </div>
+    </div>
+  </div>
+
+  <style>
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+
+  <script>
+    var params = new URLSearchParams(window.location.search);
+    var idPesanan = params.get('id');
+    var kv = params.get('kv');
+    var kontenEl = document.getElementById('konten');
+
+    // Utility Format Rupiah
+    function formatRupiah(angka) { 
+      return 'Rp ' + Number(angka || 0).toLocaleString('id-ID'); 
+    }
+
+    // SVG Icons Helper
+    var iconSuccess = '<svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
+    var iconError = '<svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
+
+    if (!idPesanan || !kv) {
+      kontenEl.innerHTML = 
+        '<div class="top-accent error"></div>' +
+        '<div class="error-state">Tautan verifikasi tidak lengkap atau tidak valid.</div>';
+    } else {
+      fetch('/api/kuitansi?id=' + encodeURIComponent(idPesanan) + '&kv=' + encodeURIComponent(kv))
+        .then(function(res) { return res.json(); })
+        .then(function(res) {
+          if (res.status !== 'SUCCESS') {
+            kontenEl.innerHTML =
+              '<div class="top-accent error"></div>' +
+              '<div class="content-relative" style="margin-top: 20px;">' +
+                '<div class="status-banner invalid">' + iconError + ' KUITANSI TIDAK VALID</div>' +
+                '<div class="error-state">' + (res.message || 'Verifikasi gagal. Dokumen ini tidak terdaftar di sistem kami.') + '</div>' +
+              '</div>';
+            return;
+          }
+          // Jika sukses, render data
+          render(res.data);
+        })
+        .catch(function(err) {
+          kontenEl.innerHTML = 
+            '<div class="top-accent error"></div>' +
+            '<div class="error-state">Gagal terhubung ke server verifikasi. Silakan coba lagi.</div>';
+        });
+    }
+
+    // Fungsi Render DOM HTML ke dalam Container
+    function render(d) {
+      // Susun baris tabel item
+      var itemsHtml = d.items.map(function(item) {
+        return '<tr>' +
+               '<td class="font-medium">' + item.produk + '</td>' +
+               '<td class="text-right">' + item.qty + '</td>' +
+               '<td class="text-right">' + formatRupiah(item.harga) + '</td>' +
+               '<td class="text-right font-medium">' + formatRupiah(item.subtotal) + '</td>' +
+               '</tr>';
+      }).join('');
+
+      // Inject HTML ke dalam container persis seperti template Apps Script
+      kontenEl.innerHTML =
+        '<div class="top-accent"></div>' +
+        '<div class="watermark">LUNAS</div>' +
+        '<div class="content-relative">' +
+          
+          '<div class="status-banner valid">' + iconSuccess + ' DOKUMEN SAH & TERVERIFIKASI</div>' +
+          
+          '<div class="header">' +
+            '<div class="company-name">' + d.namaPerusahaan + '</div>' +
+            '<div class="company-detail">' + d.alamatPerusahaan + ' &bull; ' + d.kontakPerusahaan + '</div>' +
+          '</div>' +
+
+          '<div class="title-section">' +
+            '<div class="title-box"><h1>Kuitansi</h1></div>' +
+            '<div class="meta-grid">' +
+              '<div class="meta-item"><span class="label">No. Kuitansi</span><span class="value">' + d.nomorKuitansi + '</span></div>' +
+              '<div class="meta-item"><span class="label">Tanggal</span><span class="value">' + d.info.tanggal + '</span></div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="receipt-info-card">' +
+            '<div class="info-row"><div class="info-label">Telah terima dari</div><div class="info-value">' + d.info.nama + '</div></div>' +
+            '<div class="info-row"><div class="info-label">Uang sejumlah</div><div class="info-value amount">' + formatRupiah(d.totalAkhir) + '</div></div>' +
+            '<div class="info-row"><div class="info-label">Untuk pembayaran</div><div class="info-value">Pesanan ' + d.info.idPesanan + '</div></div>' +
+          '</div>' +
+
+          '<div class="terbilang-box">' +
+            'Terbilang:<br><b>" ' + d.terbilang + ' "</b>' +
+          '</div>' +
+
+          '<div style="overflow-x: auto;">' +
+            '<table class="items">' +
+              '<thead><tr><th>Produk / Layanan</th><th class="text-right">Qty</th><th class="text-right">Harga</th><th class="text-right">Subtotal</th></tr></thead>' +
+              '<tbody>' + itemsHtml + '</tbody>' +
+            '</table>' +
+          '</div>' +
+
+          '<div class="summary-section">' +
+            '<div class="total-lunas">' +
+              '<span>TOTAL DIBAYAR</span>' +
+              '<span>' + formatRupiah(d.totalAkhir) + '</span>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="security-strip">' +
+            '<span class="label">KODE VERIFIKASI ELEKTRONIK</span>' +
+            '<span class="code">' + d.kodeVerifikasi + '</span>' +
+          '</div>' +
+
+        '</div>'; // Penutup content-relative
+    }
+  </script>
+</body>
+</html>
