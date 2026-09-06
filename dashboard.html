@@ -151,6 +151,16 @@
       } catch (e) { return { status: 'ERROR', message: 'Koneksi API gagal.' }; }
     }
 
+    // Helper: paksa browser download file PDF dari base64
+    function unduhPdfDariBase64(base64, fileName) {
+      const link = document.createElement('a');
+      link.href = 'data:application/pdf;base64,' + base64;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
     // =====================================
     // LOGIN & ROUTING VIEW
     // =====================================
@@ -267,7 +277,10 @@
       else data.pesanan.forEach(p => {
         let act = p.status === 'Selesai'
           ? `<span class="px-2 py-1 bg-green-100 text-green-700 rounded-md text-xs font-bold block mb-1">Selesai</span>
-             <button onclick="kirimKuitansiReseller('${p.idPesanan}')" class="px-2 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded-md text-xs font-bold">Kirim Kuitansi</button>`
+             <div class="flex flex-col gap-1">
+               <button onclick="downloadKuitansiReseller('${p.idPesanan}')" class="px-2 py-1 bg-gray-800 hover:bg-black text-white rounded-md text-xs font-bold">Download Kuitansi</button>
+               <button onclick="kirimKuitansiReseller('${p.idPesanan}')" class="px-2 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded-md text-xs font-bold">Kirim Kuitansi</button>
+             </div>`
           : `<button onclick="resellerTandaiSelesai('${p.idPesanan}')" class="px-2 py-1 bg-blue-600 text-white rounded-md text-xs font-bold">Selesaikan</button>`;
         tPesan.innerHTML += `<tr><td class="px-6 py-3 text-gray-500">${p.tanggal}</td><td class="px-6 py-3 font-semibold">${p.namaCustomer}</td><td class="px-6 py-3 text-gray-500">${p.produk}</td><td class="px-6 py-3 text-center">${act}</td></tr>`;
       });
@@ -291,6 +304,12 @@
       if (!confirm('Kirim kuitansi pembayaran ke email customer?')) return;
       const res = await callAPI('kirimKuitansi', { idPesanan: idPesanan, kodeReseller: sessionActiveCode });
       alert(res.message);
+    }
+
+    async function downloadKuitansiReseller(idPesanan) {
+      const res = await callAPI('unduhKuitansi', { idPesanan: idPesanan, kodeReseller: sessionActiveCode });
+      if (res.status !== 'SUCCESS') { alert(res.message); return; }
+      unduhPdfDariBase64(res.base64, res.fileName);
     }
 
     async function tarikDana(e) {
