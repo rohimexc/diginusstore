@@ -265,11 +265,11 @@
         <article class="product-card bg-white rounded-xl border ${isSelected ? 'border-[#111110] ring-1 ring-[#111110]' : 'border-[#E6E4DD] hover:border-[#111110]'} p-5 flex flex-col justify-between gap-5 transition-colors">
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2 border-b border-[#F1EFE9] pb-2.5">
-              <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6B6A65]">
+              <span class="font-sans text-[10px] uppercase tracking-[0.14em] text-[#6B6A65]">
                 ${catalogNo} · ${escapeHtml(meta.tag)}
               </span>
               ${isSelected
-                ? `<span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1D4ED8]">Dipilih (${qty})</span>`
+                ? `<span class="font-sans text-[10px] font-semibold uppercase tracking-wider text-[#1D4ED8]">Dipilih (${qty})</span>`
                 : ''
               }
             </div>
@@ -281,14 +281,14 @@
 
           <div class="space-y-3 pt-1">
             <div class="flex items-baseline justify-between">
-              <span class="font-mono text-[10px] uppercase tracking-wider text-[#6B6A65]">Harga</span>
-              <span class="font-mono tabular-nums text-base font-semibold text-[#111110]">${formatRupiah(p.harga)}</span>
+              <span class="font-sans text-[10px] uppercase tracking-wider text-[#6B6A65]">Harga</span>
+              <span class="font-sans tabular-nums text-base font-semibold text-[#111110]">${formatRupiah(p.harga)}</span>
             </div>
 
             ${isSelected ? `
               <div class="flex items-center justify-between gap-2 bg-[#FAF9F6] border border-[#111110] rounded-lg p-1">
                 <button type="button" onclick="ubahQtyProduk(decodeURIComponent('${encodedName}'), -1)" class="w-8 h-8 rounded bg-white hover:bg-[#EFECE4] text-[#111110] font-bold text-sm border border-[#E6E4DD] transition-colors flex items-center justify-center">−</button>
-                <span class="font-mono tabular-nums text-xs font-semibold text-[#111110]">${qty}x</span>
+                <span class="font-sans tabular-nums text-xs font-semibold text-[#111110]">${qty}x</span>
                 <button type="button" onclick="ubahQtyProduk(decodeURIComponent('${encodedName}'), 1)" class="w-8 h-8 rounded bg-[#111110] hover:bg-[#1D4ED8] text-white font-bold text-sm transition-colors flex items-center justify-center">+</button>
               </div>
             ` : `
@@ -395,15 +395,15 @@
         <div class="flex items-center justify-between gap-2.5 bg-[#FAF9F6] border border-[#E6E4DD] rounded-lg px-3 py-2.5">
           <div class="min-w-0 flex-1">
             <div class="text-xs font-bold text-[#111110] truncate">${escapeHtml(item.produk)}</div>
-            <div class="font-mono text-[11px] text-[#6B6A65] tabular-nums">${item.qty} × ${formatRupiah(item.harga)}</div>
+            <div class="font-sans text-[11px] text-[#6B6A65] tabular-nums">${item.qty} × ${formatRupiah(item.harga)}</div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <div class="flex items-center gap-1 bg-white border border-[#E6E4DD] rounded px-1 py-0.5">
               <button type="button" onclick="ubahQtyProduk(decodeURIComponent('${encodedName}'), -1)" class="w-5 h-5 text-xs font-bold text-[#52514D] hover:text-[#111110]">−</button>
-              <span class="font-mono text-xs font-semibold px-1 tabular-nums">${item.qty}</span>
+              <span class="font-sans text-xs font-semibold px-1 tabular-nums">${item.qty}</span>
               <button type="button" onclick="ubahQtyProduk(decodeURIComponent('${encodedName}'), 1)" class="w-5 h-5 text-xs font-bold text-[#1D4ED8]">+</button>
             </div>
-            <span class="font-mono tabular-nums text-xs font-semibold text-[#111110] min-w-[70px] text-right">${formatRupiah(subtotal)}</span>
+            <span class="font-sans tabular-nums text-xs font-semibold text-[#111110] min-w-[70px] text-right">${formatRupiah(subtotal)}</span>
             <button type="button" onclick="hapusDariKeranjang(${index})" class="text-[#9A9891] hover:text-red-600 p-1" title="Hapus">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>

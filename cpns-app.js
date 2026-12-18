@@ -846,12 +846,12 @@
 
     return `
       <button type="button" onclick="openFile('${file.id}')" class="${compact ? '' : 'anim-card '}w-full text-left ${compact ? 'px-3 py-2.5' : 'px-4 py-3.5 rounded-xl bg-white dark:bg-slate-900 border border-[#E6E4DD] dark:border-slate-800 hover:border-[#111110] dark:hover:border-slate-600'} flex items-center gap-3 transition-colors ${activeCls}">
-        <span class="w-7 h-7 rounded-md ${isRead ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-900' : 'bg-[#FAF9F6] dark:bg-slate-800 text-[#111110] dark:text-slate-300 border border-[#E6E4DD] dark:border-slate-700'} flex items-center justify-center shrink-0 font-mono text-[9px] font-semibold">
+        <span class="w-7 h-7 rounded-md ${isRead ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-900' : 'bg-[#FAF9F6] dark:bg-slate-800 text-[#111110] dark:text-slate-300 border border-[#E6E4DD] dark:border-slate-700'} flex items-center justify-center shrink-0 font-sans text-[9px] font-semibold">
           ${isRead ? '✓' : 'PDF'}
         </span>
         <div class="min-w-0 flex-1">
           <div class="text-xs font-semibold leading-snug line-clamp-2">${escapeHtml(cleanTitle(file.nama))}</div>
-          ${!compact ? `<div class="font-mono text-[10px] text-[#6B6A65] dark:text-slate-400 mt-0.5">${escapeHtml(file.folderName)}</div>` : ''}
+          ${!compact ? `<div class="font-sans text-[10px] text-[#6B6A65] dark:text-slate-400 mt-0.5">${escapeHtml(file.folderName)}</div>` : ''}
         </div>
         ${isFav ? `<span class="text-amber-500 text-xs shrink-0">★</span>` : ''}
       </button>
@@ -913,7 +913,7 @@
     const folders = state.catalog.isi || [];
     container.innerHTML = `
       <div class="flex items-center justify-between">
-        <h3 class="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#6B6A65] dark:text-slate-400">Koleksi Folder Modul (06)</h3>
+        <h3 class="font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-[#6B6A65] dark:text-slate-400">Koleksi Folder Modul (06)</h3>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         ${folders.map((folder, idx) => {
@@ -925,15 +925,15 @@
           return `
             <button type="button" onclick="selectFolder('${folder.id}')" class="anim-card text-left bg-white dark:bg-slate-900 p-5 rounded-xl border border-[#E6E4DD] dark:border-slate-800 hover:border-[#111110] dark:hover:border-blue-500 transition-colors group">
               <div class="flex items-center justify-between gap-3 pb-3 border-b border-[#F1EFE9] dark:border-slate-800 mb-3.5">
-                <span class="font-mono text-[11px] text-[#6B6A65] dark:text-slate-400">${num} · MODUL</span>
-                <span class="font-mono text-[11px] font-semibold text-[#111110] dark:text-slate-300">
+                <span class="font-sans text-[11px] text-[#6B6A65] dark:text-slate-400">${num} · MODUL</span>
+                <span class="font-sans text-[11px] font-semibold text-[#111110] dark:text-slate-300">
                   ${files.length} PDF
                 </span>
               </div>
               <h4 class="text-base font-bold text-[#111110] dark:text-white group-hover:text-[#1D4ED8] dark:group-hover:text-blue-400 transition-colors">
                 ${escapeHtml(folder.nama)}
               </h4>
-              <div class="mt-4 flex items-center justify-between font-mono text-[11px] text-[#6B6A65] dark:text-slate-400 mb-1.5">
+              <div class="mt-4 flex items-center justify-between font-sans text-[11px] text-[#6B6A65] dark:text-slate-400 mb-1.5">
                 <span>${done}/${files.length} selesai</span>
                 <span>${pct}%</span>
               </div>
