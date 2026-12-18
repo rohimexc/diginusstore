@@ -237,7 +237,9 @@
       list = list.filter((p) => String(p.nama || '').toLowerCase().includes(searchQuery));
     }
 
-    if (sortMode === 'cheapest') {
+    if (sortMode === 'bestseller') {
+      list.sort((a, b) => Number(b.terjual || 0) - Number(a.terjual || 0));
+    } else if (sortMode === 'cheapest') {
       list.sort((a, b) => Number(a.harga || 0) - Number(b.harga || 0));
     } else if (sortMode === 'selected') {
       list = list.filter((p) => getQtyInCart(p.nama) > 0);
@@ -260,17 +262,18 @@
       const meta = getProductMeta(p.nama);
       const encodedName = encodeURIComponent(p.nama);
       const catalogNo = String(idx + 1).padStart(2, '0');
+      const terjual = Number(p.terjual || 0);
 
       return `
         <article class="product-card bg-white rounded-xl border ${isSelected ? 'border-[#111110] ring-1 ring-[#111110]' : 'border-[#E6E4DD] hover:border-[#111110]'} p-5 flex flex-col justify-between gap-5 transition-colors">
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2 border-b border-[#F1EFE9] pb-2.5">
-              <span class="font-sans text-[10px] uppercase tracking-[0.14em] text-[#6B6A65]">
+              <span class="font-sans text-[10px] font-medium uppercase tracking-[0.14em] text-[#6B6A65]">
                 ${catalogNo} · ${escapeHtml(meta.tag)}
               </span>
               ${isSelected
                 ? `<span class="font-sans text-[10px] font-semibold uppercase tracking-wider text-[#1D4ED8]">Dipilih (${qty})</span>`
-                : ''
+                : `<span class="font-sans text-[11px] font-medium text-[#6B6A65] tabular-nums">${terjual.toLocaleString('id-ID')} terjual</span>`
               }
             </div>
 
@@ -280,8 +283,11 @@
           </div>
 
           <div class="space-y-3 pt-1">
-            <div class="flex items-baseline justify-between">
-              <span class="font-sans text-[10px] uppercase tracking-wider text-[#6B6A65]">Harga</span>
+            <div class="flex items-baseline justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-sans text-[10px] uppercase tracking-wider text-[#6B6A65]">Harga</span>
+                ${isSelected ? `<span class="text-[11px] text-[#6B6A65] tabular-nums">· ${terjual.toLocaleString('id-ID')} terjual</span>` : ''}
+              </div>
               <span class="font-sans tabular-nums text-base font-semibold text-[#111110]">${formatRupiah(p.harga)}</span>
             </div>
 
