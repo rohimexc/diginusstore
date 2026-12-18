@@ -34,18 +34,19 @@
   </script>
   <style>
     :root {
-      --paper: #FAF9F6;
-      --surface: #FFFFFF;
-      --ink: #111110;
-      --muted: #6B6A65;
-      --line: #E6E4DD;
-      --accent: #1D4ED8;
+      --navy: #142B50;
+      --brand: #1454E9;
+      --teal: #0A829E;
+      --gold: #FFBA49;
+      --sky: #CFE3F3;
+      --ice: #F0F7FC;
+      --white: #FFFFFF;
     }
 
     html, body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: var(--paper);
-      color: var(--ink);
+      background-color: var(--ice);
+      color: var(--navy);
       -webkit-font-smoothing: antialiased;
     }
 
@@ -92,96 +93,101 @@
     }
   </style>
 </head>
-<body class="bg-[#FAF9F6] text-[#111110] min-h-[100dvh] flex flex-col selection:bg-[#1D4ED8] selection:text-white">
+<body class="bg-[#F0F7FC] text-[#142B50] min-h-[100dvh] flex flex-col selection:bg-[#1454E9] selection:text-white">
 
-  <!-- EDITORIAL MASTHEAD -->
-  <header class="sticky top-0 z-30 bg-[#FAF9F6]/92 backdrop-blur-md border-b border-[#E6E4DD]">
+  <!-- DEEP NAVY NAVIGATION HEADER -->
+  <header class="sticky top-0 z-30 bg-[#142B50] text-white border-b border-white/10 shadow-sm">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <a href="#" class="flex items-center gap-3 min-w-0">
-        <img src="logo diginus store.png" alt="Diginus Store" class="w-8 h-8 object-contain shrink-0">
+        <div class="w-9 h-9 rounded-lg bg-white flex items-center justify-center shrink-0 shadow-xs">
+          <img src="logo diginus store.png" alt="Diginus Store" class="w-6 h-6 object-contain">
+        </div>
         <div class="min-w-0">
-          <div class="text-sm sm:text-base font-bold tracking-tight text-[#111110] leading-none">Diginus Store</div>
-          <div class="font-sans text-[10px] uppercase tracking-[0.14em] text-[#6B6A65] mt-1 hidden sm:block">Katalog Resmi</div>
+          <div class="text-sm sm:text-base font-bold tracking-tight text-white leading-none">Diginus Store</div>
+          <div class="text-[10px] uppercase tracking-[0.14em] text-[#CFE3F3] mt-1 hidden sm:block">Katalog Resmi</div>
         </div>
       </a>
 
       <!-- Segmented Navigation -->
-      <nav class="flex items-center bg-[#EFECE4] p-1 rounded-lg border border-[#E2DFD5]" aria-label="Menu Utama">
-        <button type="button" onclick="switchTab('pesanan')" id="tab-pesanan-btn" class="px-3.5 sm:px-4 py-1.5 text-xs font-semibold rounded-md bg-white text-[#111110] shadow-xs transition-all">
+      <nav class="flex items-center bg-[#0f2240] p-1 rounded-lg border border-white/15" aria-label="Menu Utama">
+        <button type="button" onclick="switchTab('pesanan')" id="tab-pesanan-btn" class="px-3.5 sm:px-4 py-1.5 text-xs font-bold rounded-md bg-white text-[#142B50] shadow-xs transition-all">
           Belanja
         </button>
-        <button type="button" onclick="switchTab('klaim')" id="tab-klaim-btn" class="px-3.5 sm:px-4 py-1.5 text-xs font-semibold rounded-md text-[#6B6A65] hover:text-[#111110] transition-all">
+        <button type="button" onclick="switchTab('klaim')" id="tab-klaim-btn" class="px-3.5 sm:px-4 py-1.5 text-xs font-semibold rounded-md text-[#CFE3F3] hover:text-white transition-all">
           Klaim Garansi
         </button>
       </nav>
 
-      <!-- Cart Trigger -->
-      <button type="button" onclick="scrollToCheckout()" id="headerCartBtn" class="hidden sm:inline-flex items-center gap-2.5 px-3.5 py-2 rounded-lg bg-[#111110] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition-colors">
+      <!-- Golden Yellow CTA Cart Trigger -->
+      <button type="button" onclick="scrollToCheckout()" id="headerCartBtn" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#FFBA49] hover:bg-[#f5ad38] text-[#142B50] text-xs font-extrabold transition-colors shadow-xs">
+        <svg class="w-4 h-4 text-[#142B50]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+        </svg>
         <span>Keranjang</span>
-        <span id="headerCartCount" class="font-sans tabular-nums px-1.5 py-0.5 rounded bg-white/15 text-[11px]">0</span>
+        <span id="headerCartCount" class="tabular-nums px-1.5 py-0.5 rounded bg-[#142B50] text-white text-[11px] font-bold">0</span>
       </button>
     </div>
   </header>
 
   <!-- MAIN WORKSPACE -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-28 lg:pb-16">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-28 lg:pb-14">
 
     <!-- ========================================== -->
     <!-- TAB 1: EDITORIAL CATALOG & ORDER LEDGER    -->
     <!-- ========================================== -->
-    <div id="tab-pesanan" class="tab-content tab-active space-y-8 sm:space-y-10">
+    <div id="tab-pesanan" class="tab-content tab-active space-y-8">
 
-      <!-- Asymmetric Editorial Masthead Hero (No gradients, no blobs) -->
-      <section id="heroBanner" class="border-b border-[#E6E4DD] pb-8 sm:pb-10">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
+      <!-- Soft Sky Blue Hero Section -->
+      <section id="heroBanner" class="bg-[#CFE3F3] rounded-2xl border border-[#B8D4EB] p-6 sm:p-8 lg:p-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
           <div class="lg:col-span-7 space-y-4">
-            <div class="flex flex-wrap items-center gap-2.5">
-              <span class="font-sans text-[11px] uppercase tracking-[0.16em] text-[#6B6A65]">
-                Edisi Katalog Digital
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFBA49] text-[#142B50] text-[11px] font-extrabold uppercase tracking-wider">
+                Penawaran Terbaik Hari Ini
               </span>
-              <span id="heroRefBadge" class="hidden font-sans text-[11px] uppercase tracking-wider px-2.5 py-0.5 rounded border border-[#1D4ED8]/30 bg-[#1D4ED8]/8 text-[#1D4ED8]"></span>
+              <span id="heroRefBadge" class="hidden text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white text-[#1454E9] border border-[#1454E9]/25"></span>
             </div>
-            <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.12] text-[#111110]">
-              Produk digital terkurasi, <span class="text-[#1D4ED8]">aktif cepat</span> tanpa proses berbelit.
+            <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.12] text-[#142B50]">
+              Produk digital terkurasi, <span class="text-[#1454E9]">aktif cepat</span> tanpa proses berbelit.
             </h1>
-            <p class="text-sm sm:text-base text-[#52514D] max-w-xl leading-relaxed">
+            <p class="text-sm sm:text-base text-[#142B50]/80 max-w-xl leading-relaxed">
               Pilih paket langsung dari kartu katalog di bawah, lengkapi data singkat di sisi kanan, dan selesaikan pembayaran melalui QRIS.
             </p>
           </div>
 
-          <!-- Editorial Spec Table -->
-          <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-[#E6E4DD] pt-4 lg:pt-0 lg:pl-8 space-y-3 text-xs">
-            <div class="flex items-baseline justify-between py-1.5 border-b border-[#E6E4DD]">
-              <span class="font-sans uppercase tracking-wider text-[10px] text-[#6B6A65]">Pembayaran</span>
-              <span class="font-semibold text-[#111110]">QRIS (Semua Bank &amp; E-Wallet)</span>
+          <!-- Pure White Spec Card inside Hero -->
+          <div class="lg:col-span-5 bg-white rounded-xl border border-[#B8D4EB] p-5 space-y-3 text-xs shadow-xs">
+            <div class="flex items-center justify-between py-2 border-b border-[#F0F7FC]">
+              <span class="font-semibold uppercase tracking-wider text-[10px] text-[#0A829E]">Pembayaran</span>
+              <span class="font-bold text-[#142B50]">QRIS (Semua Bank &amp; E-Wallet)</span>
             </div>
-            <div class="flex items-baseline justify-between py-1.5 border-b border-[#E6E4DD]">
-              <span class="font-sans uppercase tracking-wider text-[10px] text-[#6B6A65]">Bukti Transaksi</span>
-              <span class="font-semibold text-[#111110]">Invoice &amp; Kuitansi QR Resmi</span>
+            <div class="flex items-center justify-between py-2 border-b border-[#F0F7FC]">
+              <span class="font-semibold uppercase tracking-wider text-[10px] text-[#0A829E]">Bukti Transaksi</span>
+              <span class="font-bold text-[#142B50]">Invoice &amp; Kuitansi PDF via WA</span>
             </div>
-            <div class="flex items-baseline justify-between py-1.5">
-              <span class="font-sans uppercase tracking-wider text-[10px] text-[#6B6A65]">Purna Jual</span>
-              <span class="font-semibold text-[#111110]">Garansi Penuh &amp; Klaim Online</span>
+            <div class="flex items-center justify-between py-2">
+              <span class="font-semibold uppercase tracking-wider text-[10px] text-[#0A829E]">Purna Jual</span>
+              <span class="font-bold text-[#142B50]">Garansi Penuh &amp; Klaim Online</span>
             </div>
           </div>
         </div>
       </section>
 
       <!-- 2-COLUMN STOREFRONT -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-start">
 
         <!-- LEFT: CURATED PRODUCT CARDS (7 cols) -->
         <section class="lg:col-span-7 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
-              <span class="font-sans text-[10px] uppercase tracking-[0.16em] text-[#6B6A65]">01 — Katalog Layanan</span>
-              <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-[#111110] mt-0.5">Pilih Paket Anda</h2>
+              <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0A829E]">01 — Katalog Layanan</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-[#142B50] mt-0.5">Pilih Paket Anda</h2>
             </div>
 
             <div class="relative w-full sm:w-64">
-              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6A65]">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[#0A829E]">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                 </svg>
               </span>
               <input
@@ -189,86 +195,86 @@
                 id="searchProduk"
                 oninput="filterProduk(this.value)"
                 placeholder="Cari layanan..."
-                class="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-white border border-[#E6E4DD] text-xs sm:text-sm font-medium text-[#111110] placeholder:text-[#9A9891] outline-none focus:border-[#111110] transition-colors"
+                class="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-white border border-[#CFE3F3] text-xs sm:text-sm font-medium text-[#142B50] placeholder:text-slate-400 outline-none focus:border-[#1454E9] focus:ring-2 focus:ring-[#1454E9]/15 transition-all"
               >
             </div>
           </div>
 
           <!-- Filter Bar -->
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-            <button type="button" onclick="setSortMode('default')" data-sort="default" class="sort-chip px-3 py-1.5 rounded-md text-xs font-semibold bg-[#111110] text-white whitespace-nowrap">Semua Paket</button>
-            <button type="button" onclick="setSortMode('bestseller')" data-sort="bestseller" class="sort-chip px-3 py-1.5 rounded-md text-xs font-semibold bg-white border border-[#E6E4DD] text-[#52514D] hover:border-[#111110] whitespace-nowrap">Terlaris</button>
-            <button type="button" onclick="setSortMode('cheapest')" data-sort="cheapest" class="sort-chip px-3 py-1.5 rounded-md text-xs font-semibold bg-white border border-[#E6E4DD] text-[#52514D] hover:border-[#111110] whitespace-nowrap">Harga Termurah</button>
-            <button type="button" onclick="setSortMode('selected')" data-sort="selected" class="sort-chip px-3 py-1.5 rounded-md text-xs font-semibold bg-white border border-[#E6E4DD] text-[#52514D] hover:border-[#111110] whitespace-nowrap">Dipilih</button>
+            <button type="button" onclick="setSortMode('default')" data-sort="default" class="sort-chip px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#142B50] text-white whitespace-nowrap">Semua Paket</button>
+            <button type="button" onclick="setSortMode('bestseller')" data-sort="bestseller" class="sort-chip px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#CFE3F3] text-[#142B50] hover:border-[#1454E9] whitespace-nowrap">Terlaris</button>
+            <button type="button" onclick="setSortMode('cheapest')" data-sort="cheapest" class="sort-chip px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#CFE3F3] text-[#142B50] hover:border-[#1454E9] whitespace-nowrap">Harga Termurah</button>
+            <button type="button" onclick="setSortMode('selected')" data-sort="selected" class="sort-chip px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#CFE3F3] text-[#142B50] hover:border-[#1454E9] whitespace-nowrap">Dipilih</button>
           </div>
 
           <!-- Product Cards Grid -->
           <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="bg-white rounded-xl border border-[#E6E4DD] p-5 animate-pulse space-y-3">
-              <div class="h-3 w-16 bg-[#EFECE4] rounded"></div>
-              <div class="h-5 w-3/4 bg-[#EFECE4] rounded"></div>
-              <div class="h-6 w-1/2 bg-[#EFECE4] rounded"></div>
-              <div class="h-9 w-full bg-[#F5F3EE] rounded-lg mt-2"></div>
+            <div class="bg-white rounded-xl border border-[#CFE3F3] p-5 animate-pulse space-y-3">
+              <div class="h-3 w-16 bg-[#CFE3F3] rounded"></div>
+              <div class="h-5 w-3/4 bg-[#CFE3F3] rounded"></div>
+              <div class="h-6 w-1/2 bg-[#CFE3F3] rounded"></div>
+              <div class="h-9 w-full bg-[#F0F7FC] rounded-lg mt-2"></div>
             </div>
-            <div class="bg-white rounded-xl border border-[#E6E4DD] p-5 animate-pulse space-y-3">
-              <div class="h-3 w-16 bg-[#EFECE4] rounded"></div>
-              <div class="h-5 w-2/3 bg-[#EFECE4] rounded"></div>
-              <div class="h-6 w-1/2 bg-[#EFECE4] rounded"></div>
-              <div class="h-9 w-full bg-[#F5F3EE] rounded-lg mt-2"></div>
+            <div class="bg-white rounded-xl border border-[#CFE3F3] p-5 animate-pulse space-y-3">
+              <div class="h-3 w-16 bg-[#CFE3F3] rounded"></div>
+              <div class="h-5 w-2/3 bg-[#CFE3F3] rounded"></div>
+              <div class="h-6 w-1/2 bg-[#CFE3F3] rounded"></div>
+              <div class="h-9 w-full bg-[#F0F7FC] rounded-lg mt-2"></div>
             </div>
           </div>
         </section>
 
         <!-- RIGHT: CHECKOUT LEDGER (5 cols, sticky on desktop) -->
         <aside id="checkoutSection" class="lg:col-span-5 lg:sticky lg:top-20">
-          <form id="formPesan" onsubmit="submitPesanan(event)" class="bg-white rounded-xl border border-[#E6E4DD] shadow-sm divide-y divide-[#E6E4DD]">
+          <form id="formPesan" onsubmit="submitPesanan(event)" class="bg-white rounded-2xl border border-[#CFE3F3] shadow-sm divide-y divide-[#E4EFF8]">
 
             <!-- 02 / Ringkasan Keranjang -->
             <div class="p-5 sm:p-6 space-y-4">
               <div class="flex items-center justify-between">
                 <div>
-                  <span class="font-sans text-[10px] uppercase tracking-[0.16em] text-[#6B6A65]">02 — Ringkasan</span>
-                  <h3 class="text-base font-bold text-[#111110]">Keranjang Pesanan</h3>
+                  <span class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#0A829E]">02 — Ringkasan</span>
+                  <h3 class="text-base font-extrabold text-[#142B50]">Keranjang Pesanan</h3>
                 </div>
-                <span id="cartItemBadge" class="font-sans text-[11px] font-medium px-2.5 py-1 rounded bg-[#FAF9F6] border border-[#E6E4DD] text-[#52514D]">0 item</span>
+                <span id="cartItemBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-md bg-[#F0F7FC] border border-[#CFE3F3] text-[#142B50]">0 item</span>
               </div>
 
               <div id="listKeranjang" class="space-y-2"></div>
-              <p id="msgKeranjang" class="text-xs text-[#6B6A65] py-3 border border-dashed border-[#E6E4DD] rounded-lg text-center bg-[#FAF9F6]">
+              <p id="msgKeranjang" class="text-xs text-[#142B50]/60 py-3 border border-dashed border-[#CFE3F3] rounded-lg text-center bg-[#F0F7FC]">
                 Pilih minimal satu paket di katalog untuk melanjutkan.
               </p>
               <div id="ringkasanTotal" class="hidden"></div>
 
-              <div class="pt-3 border-t border-[#E6E4DD] flex items-baseline justify-between">
-                <span class="font-sans text-[11px] uppercase tracking-wider text-[#6B6A65]">Total Bayar</span>
-                <span id="teksTotalBayar" class="font-sans tabular-nums text-xl font-semibold text-[#111110]">Rp 0</span>
+              <div class="pt-3 border-t border-[#E4EFF8] flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#142B50]/70">Total Bayar</span>
+                <span id="teksTotalBayar" class="tabular-nums text-lg font-extrabold px-3 py-1 rounded-lg bg-[#FFBA49] text-[#142B50]">Rp 0</span>
               </div>
             </div>
 
             <!-- 03 / Data Pembeli -->
             <div class="p-5 sm:p-6 space-y-3.5">
               <div>
-                <span class="font-sans text-[10px] uppercase tracking-[0.16em] text-[#6B6A65]">03 — Penerima</span>
-                <h3 class="text-base font-bold text-[#111110]">Data Pembeli</h3>
+                <span class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#0A829E]">03 — Penerima</span>
+                <h3 class="text-base font-extrabold text-[#142B50]">Data Pembeli</h3>
               </div>
 
               <div class="space-y-3">
                 <div>
-                  <label for="nama" class="block text-xs font-semibold text-[#111110] mb-1">Nama Lengkap</label>
-                  <input type="text" id="nama" placeholder="Nama lengkap sesuai identitas" required class="w-full border border-[#E6E4DD] bg-[#FAF9F6] px-3.5 py-2.5 rounded-lg focus:bg-white focus:border-[#111110] outline-none transition-colors text-sm">
+                  <label for="nama" class="block text-xs font-bold text-[#142B50] mb-1">Nama Lengkap</label>
+                  <input type="text" id="nama" placeholder="Nama lengkap sesuai identitas" required class="w-full border border-[#CFE3F3] bg-[#F0F7FC] px-3.5 py-2.5 rounded-lg focus:bg-white focus:border-[#1454E9] focus:ring-2 focus:ring-[#1454E9]/15 outline-none transition-all text-sm">
                 </div>
                 <div>
-                  <label for="email" class="block text-xs font-semibold text-[#111110] mb-1">Email Aktif</label>
-                  <input type="email" id="email" inputmode="email" placeholder="nama@gmail.com (tujuan invoice &amp; akses)" required class="w-full border border-[#E6E4DD] bg-[#FAF9F6] px-3.5 py-2.5 rounded-lg focus:bg-white focus:border-[#111110] outline-none transition-colors text-sm">
+                  <label for="email" class="block text-xs font-bold text-[#142B50] mb-1">Email Aktif</label>
+                  <input type="email" id="email" inputmode="email" placeholder="nama@gmail.com (tujuan invoice &amp; akses)" required class="w-full border border-[#CFE3F3] bg-[#F0F7FC] px-3.5 py-2.5 rounded-lg focus:bg-white focus:border-[#1454E9] focus:ring-2 focus:ring-[#1454E9]/15 outline-none transition-all text-sm">
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label for="wa" class="block text-xs font-semibold text-[#111110] mb-1">No. WhatsApp</label>
-                    <input type="tel" id="wa" inputmode="numeric" placeholder="0812xxxxxxxx" required oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full border border-[#E6E4DD] bg-[#FAF9F6] px-3.5 py-2.5 rounded-lg focus:bg-white focus:border-[#111110] outline-none transition-colors text-sm font-medium tabular-nums">
+                    <label for="wa" class="block text-xs font-bold text-[#142B50] mb-1">No. WhatsApp</label>
+                    <input type="tel" id="wa" inputmode="numeric" placeholder="0812xxxxxxxx" required oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full border border-[#CFE3F3] bg-[#F0F7FC] px-3.5 py-2.5 rounded-lg focus:bg-white focus:border-[#1454E9] focus:ring-2 focus:ring-[#1454E9]/15 outline-none transition-all text-sm font-medium tabular-nums">
                   </div>
                   <div>
-                    <label for="reseller" class="block text-xs font-semibold text-[#111110] mb-1">Kode Reseller</label>
-                    <input type="text" id="reseller" placeholder="Kode Reseller" required class="w-full border border-[#E6E4DD] bg-[#FAF9F6] px-3.5 py-2.5 rounded-lg text-[#111110] font-semibold outline-none text-sm focus:bg-white focus:border-[#111110] transition-colors">
+                    <label for="reseller" class="block text-xs font-bold text-[#142B50] mb-1">Kode Reseller</label>
+                    <input type="text" id="reseller" placeholder="Kode Reseller" required class="w-full border border-[#CFE3F3] bg-[#F0F7FC] px-3.5 py-2.5 rounded-lg text-[#142B50] font-bold outline-none text-sm focus:bg-white focus:border-[#1454E9] focus:ring-2 focus:ring-[#1454E9]/15 transition-all">
                   </div>
                 </div>
               </div>
@@ -278,25 +284,25 @@
             <div class="p-5 sm:p-6 space-y-4">
               <div class="flex items-center justify-between">
                 <div>
-                  <span class="font-sans text-[10px] uppercase tracking-[0.16em] text-[#6B6A65]">04 — Pembayaran</span>
-                  <h3 class="text-base font-bold text-[#111110]">Scan QRIS</h3>
+                  <span class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#0A829E]">04 — Pembayaran</span>
+                  <h3 class="text-base font-extrabold text-[#142B50]">Scan QRIS</h3>
                 </div>
-                <span class="font-sans text-[10px] uppercase tracking-wider text-[#6B6A65]">Semua E-Wallet &amp; Bank</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-[#CFE3F3]/60 text-[#142B50]">Semua E-Wallet &amp; Bank</span>
               </div>
 
-              <div class="bg-[#FAF9F6] rounded-xl border border-[#E6E4DD] p-4 flex flex-col sm:flex-row items-center gap-4">
-                <div class="bg-white p-2 rounded-lg border border-[#E6E4DD] shrink-0">
+              <div class="bg-[#CFE3F3]/55 rounded-xl border border-[#CFE3F3] p-4 flex flex-col sm:flex-row items-center gap-4">
+                <div class="bg-white p-2 rounded-lg border border-[#B8D4EB] shrink-0">
                   <img src="qris.jpg" alt="QRIS Diginus Store" onclick="openQrisZoom()" class="w-32 h-32 object-cover rounded cursor-zoom-in" title="Klik untuk perbesar QRIS">
                 </div>
                 <div class="space-y-2.5 text-center sm:text-left flex-1">
-                  <div class="text-xs text-[#52514D] leading-relaxed">
-                    Transfer tepat sesuai total <b id="qrisTotalHint" class="font-sans text-[#111110]">Rp 0</b> lalu unggah buktinya di bawah.
+                  <div class="text-xs text-[#142B50] leading-relaxed">
+                    Transfer tepat sesuai total <b id="qrisTotalHint" class="text-[#1454E9] tabular-nums">Rp 0</b> lalu unggah buktinya di bawah.
                   </div>
                   <div class="flex items-center justify-center sm:justify-start gap-2">
-                    <button type="button" onclick="openQrisZoom()" class="px-3 py-1.5 rounded-md border border-[#E6E4DD] bg-white hover:border-[#111110] text-[11px] font-semibold transition-colors">
+                    <button type="button" onclick="openQrisZoom()" class="px-3 py-1.5 rounded-md border border-[#B8D4EB] bg-white hover:border-[#1454E9] text-[#142B50] text-[11px] font-bold transition-colors">
                       Perbesar
                     </button>
-                    <a href="qris.jpg" target="_blank" download="QRIS_Diginus_Store.jpg" class="px-3 py-1.5 rounded-md bg-[#111110] hover:bg-[#1D4ED8] text-white text-[11px] font-semibold transition-colors">
+                    <a href="qris.jpg" target="_blank" download="QRIS_Diginus_Store.jpg" class="px-3 py-1.5 rounded-md bg-[#0A829E] hover:bg-[#1454E9] text-white text-[11px] font-bold transition-colors">
                       Simpan QRIS
                     </a>
                   </div>
@@ -305,19 +311,19 @@
 
               <!-- Upload Bukti Transfer -->
               <div class="space-y-2">
-                <label class="block text-xs font-semibold text-[#111110]">Upload Bukti Transfer</label>
-                <label for="file" id="uploadDropzone" class="flex flex-col items-center justify-center gap-1.5 p-4 rounded-lg border border-dashed border-[#CBC8BE] hover:border-[#111110] bg-[#FAF9F6] cursor-pointer transition-colors text-center">
-                  <svg class="w-5 h-5 text-[#111110]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                <label class="block text-xs font-bold text-[#142B50]">Upload Bukti Transfer</label>
+                <label for="file" id="uploadDropzone" class="flex flex-col items-center justify-center gap-1.5 p-4 rounded-xl border border-dashed border-[#0A829E]/50 hover:border-[#1454E9] bg-[#F0F7FC] cursor-pointer transition-colors text-center">
+                  <svg class="w-5 h-5 text-[#0A829E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
                   </svg>
-                  <div id="uploadLabelText" class="text-xs font-semibold text-[#111110]">Pilih Gambar / PDF Bukti Transfer</div>
-                  <div id="uploadSubText" class="font-sans text-[10px] text-[#6B6A65]">JPG, PNG, atau PDF</div>
+                  <div id="uploadLabelText" class="text-xs font-bold text-[#142B50]">Pilih Gambar / PDF Bukti Transfer</div>
+                  <div id="uploadSubText" class="text-[10px] font-medium text-[#0A829E]">JPG, PNG, atau PDF</div>
                   <input type="file" id="file" accept="image/*,.pdf" onchange="previewSelectedFile(this)" class="sr-only">
                 </label>
-                <img id="filePreviewThumb" alt="Preview bukti" class="hidden w-full max-h-36 object-contain rounded-lg border border-[#E6E4DD] bg-[#FAF9F6] p-1">
+                <img id="filePreviewThumb" alt="Preview bukti" class="hidden w-full max-h-36 object-contain rounded-lg border border-[#CFE3F3] bg-[#F0F7FC] p-1">
               </div>
 
-              <button type="submit" id="btnPesanan" class="w-full bg-[#111110] hover:bg-[#1D4ED8] text-white py-3.5 px-5 rounded-lg font-bold text-sm transition-colors flex items-center justify-center gap-2">
+              <button type="submit" id="btnPesanan" class="w-full bg-[#0A829E] hover:bg-[#1454E9] text-white py-3.5 px-5 rounded-xl font-extrabold text-sm transition-colors flex items-center justify-center gap-2 shadow-sm">
                 <span>Konfirmasi &amp; Kirim Pesanan</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
@@ -334,35 +340,35 @@
     <!-- TAB 2: KLAIM GARANSI                       -->
     <!-- ========================================== -->
     <div id="tab-klaim" class="tab-content max-w-xl mx-auto">
-      <div class="bg-white rounded-xl border border-[#E6E4DD] shadow-sm p-6 sm:p-8 space-y-6">
-        <div class="border-b border-[#E6E4DD] pb-5 space-y-1.5">
-          <span class="font-sans text-[10px] uppercase tracking-[0.16em] text-[#6B6A65]">Dukungan Purna Jual</span>
-          <h2 class="text-2xl font-extrabold tracking-tight text-[#111110]">Pusat Klaim Garansi</h2>
-          <p class="text-xs sm:text-sm text-[#52514D] leading-relaxed">
-            Masukkan email pembeli atau ID pesanan (<code class="font-sans text-xs px-1.5 py-0.5 rounded bg-[#FAF9F6] border border-[#E6E4DD]">ORD-XXXXXXXX</code>) untuk melaporkan kendala layanan.
+      <div class="bg-white rounded-2xl border border-[#CFE3F3] shadow-sm p-6 sm:p-8 space-y-6">
+        <div class="border-b border-[#E4EFF8] pb-5 space-y-1.5">
+          <span class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#0A829E]">Dukungan Purna Jual</span>
+          <h2 class="text-2xl font-extrabold tracking-tight text-[#142B50]">Pusat Klaim Garansi</h2>
+          <p class="text-xs sm:text-sm text-[#142B50]/75 leading-relaxed">
+            Masukkan email pembeli atau ID pesanan (<code class="text-xs px-1.5 py-0.5 rounded bg-[#F0F7FC] border border-[#CFE3F3] font-semibold text-[#142B50]">ORD-XXXXXXXX</code>) untuk melaporkan kendala layanan.
           </p>
         </div>
 
         <div class="flex gap-2">
-          <input type="text" id="kunciCari" placeholder="Email atau ID Pesanan..." class="flex-1 border border-[#E6E4DD] bg-[#FAF9F6] px-4 py-2.5 rounded-lg focus:bg-white focus:border-[#111110] outline-none transition-colors text-sm">
-          <button type="button" onclick="cariPesananSistem()" id="btnCari" class="bg-[#111110] hover:bg-[#1D4ED8] text-white px-5 font-semibold text-sm rounded-lg transition-colors shrink-0">
+          <input type="text" id="kunciCari" placeholder="Email atau ID Pesanan..." class="flex-1 border border-[#CFE3F3] bg-[#F0F7FC] px-4 py-2.5 rounded-lg focus:bg-white focus:border-[#1454E9] outline-none transition-colors text-sm">
+          <button type="button" onclick="cariPesananSistem()" id="btnCari" class="bg-[#0A829E] hover:bg-[#1454E9] text-white px-5 font-bold text-sm rounded-lg transition-colors shrink-0">
             Cari
           </button>
         </div>
         <p id="msgCari" class="text-xs font-semibold text-center"></p>
 
-        <form id="formKlaim" onsubmit="submitKlaim(event)" class="space-y-4 hidden border-t border-[#E6E4DD] pt-5">
+        <form id="formKlaim" onsubmit="submitKlaim(event)" class="space-y-4 hidden border-t border-[#E4EFF8] pt-5">
           <div>
-            <label for="pilihPesanan" class="block text-xs font-semibold text-[#111110] mb-1.5">Pilih Transaksi</label>
-            <select id="pilihPesanan" required class="w-full border border-[#E6E4DD] bg-[#FAF9F6] p-3 rounded-lg focus:bg-white focus:border-[#111110] outline-none transition-colors text-sm font-medium"></select>
+            <label for="pilihPesanan" class="block text-xs font-bold text-[#142B50] mb-1.5">Pilih Transaksi</label>
+            <select id="pilihPesanan" required class="w-full border border-[#CFE3F3] bg-[#F0F7FC] p-3 rounded-lg focus:bg-white focus:border-[#1454E9] outline-none transition-colors text-sm font-medium"></select>
           </div>
 
           <div>
-            <label for="keluhan" class="block text-xs font-semibold text-[#111110] mb-1.5">Detail Kendala</label>
-            <textarea id="keluhan" placeholder="Jelaskan kendala akun/layanan yang dialami..." required class="w-full border border-[#E6E4DD] bg-[#FAF9F6] p-3.5 rounded-lg focus:bg-white focus:border-[#111110] outline-none transition-colors text-sm h-32 resize-none"></textarea>
+            <label for="keluhan" class="block text-xs font-bold text-[#142B50] mb-1.5">Detail Kendala</label>
+            <textarea id="keluhan" placeholder="Jelaskan kendala akun/layanan yang dialami..." required class="w-full border border-[#CFE3F3] bg-[#F0F7FC] p-3.5 rounded-lg focus:bg-white focus:border-[#1454E9] outline-none transition-colors text-sm h-32 resize-none"></textarea>
           </div>
 
-          <button type="submit" id="btnKlaim" class="w-full bg-red-600 hover:bg-red-700 text-white py-3.5 px-4 rounded-lg font-bold text-sm transition-colors">
+          <button type="submit" id="btnKlaim" class="w-full bg-[#0A829E] hover:bg-[#1454E9] text-white py-3.5 px-4 rounded-xl font-bold text-sm transition-colors">
             Kirim Laporan Kendala
           </button>
         </form>
@@ -370,41 +376,56 @@
     </div>
   </main>
 
+  <!-- DEEP NAVY FOOTER -->
+  <footer class="bg-[#142B50] text-[#CFE3F3] border-t border-white/10 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2.5">
+        <span class="font-bold text-white">Diginus Store</span>
+        <span class="text-[#CFE3F3]/60">·</span>
+        <span>Layanan Digital Resmi &amp; Terpercaya</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="cpns.html" class="text-[#FFBA49] hover:underline font-semibold">Portal E-Book CPNS</a>
+        <a href="dashboard.html" class="text-[#CFE3F3] hover:text-white font-medium">Portal Mitra</a>
+      </div>
+    </div>
+  </footer>
+
   <!-- MOBILE STICKY BAR -->
-  <div id="mobileCheckoutBar" class="hidden lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E6E4DD] px-4 pt-3 safe-bottom shadow-[0_-6px_20px_rgba(17,17,16,0.08)]">
+  <div id="mobileCheckoutBar" class="hidden lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#142B50]/95 backdrop-blur-md border-t border-white/15 px-4 pt-3 safe-bottom shadow-[0_-6px_20px_rgba(20,43,80,0.2)]">
     <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
       <div class="min-w-0">
-        <div id="mobileBarCount" class="font-sans text-[10px] uppercase tracking-wider text-[#6B6A65]">0 Paket</div>
-        <div id="mobileBarTotal" class="font-sans tabular-nums text-base font-semibold text-[#111110] truncate">Rp 0</div>
+        <div id="mobileBarCount" class="text-[10px] font-semibold uppercase tracking-wider text-[#CFE3F3]">0 Paket</div>
+        <div id="mobileBarTotal" class="tabular-nums text-base font-extrabold text-[#FFBA49] truncate">Rp 0</div>
       </div>
-      <button type="button" onclick="scrollToCheckout()" class="px-5 py-2.5 rounded-lg bg-[#111110] hover:bg-[#1D4ED8] text-white text-xs font-bold shrink-0 transition-colors">
+      <button type="button" onclick="scrollToCheckout()" class="px-5 py-2.5 rounded-lg bg-[#FFBA49] hover:bg-[#f5ad38] text-[#142B50] text-xs font-extrabold shrink-0 transition-colors">
         Lanjut Bayar &rarr;
       </button>
     </div>
   </div>
 
   <!-- MODAL STATUS -->
-  <div id="modalOverlay" class="fixed inset-0 bg-[#111110]/60 backdrop-blur-sm flex justify-center items-center z-50 opacity-0 invisible transition-all duration-300 px-4">
-    <div id="modalBox" class="modal-box bg-white rounded-2xl border border-[#E6E4DD] shadow-2xl max-w-sm w-full p-7 text-center transform scale-90 opacity-0 transition-all duration-300">
+  <div id="modalOverlay" class="fixed inset-0 bg-[#142B50]/65 backdrop-blur-sm flex justify-center items-center z-50 opacity-0 invisible transition-all duration-300 px-4">
+    <div id="modalBox" class="modal-box bg-white rounded-2xl border border-[#CFE3F3] shadow-2xl max-w-sm w-full p-7 text-center transform scale-90 opacity-0 transition-all duration-300">
       <div id="modalIcon" class="mx-auto flex items-center justify-center h-16 w-16 rounded-full mb-5"></div>
-      <h3 id="modalTitle" class="text-xl font-extrabold text-[#111110] mb-2"></h3>
-      <p id="modalMessage" class="text-sm text-[#52514D] mb-6 leading-relaxed"></p>
-      <button type="button" onclick="closeModal()" class="w-full bg-[#111110] hover:bg-[#1D4ED8] text-white p-3 rounded-lg font-bold text-sm transition-colors">Tutup</button>
+      <h3 id="modalTitle" class="text-xl font-extrabold text-[#142B50] mb-2"></h3>
+      <p id="modalMessage" class="text-sm text-[#142B50]/75 mb-6 leading-relaxed"></p>
+      <button type="button" onclick="closeModal()" class="w-full bg-[#0A829E] hover:bg-[#1454E9] text-white p-3 rounded-lg font-bold text-sm transition-colors">Tutup</button>
     </div>
   </div>
 
   <!-- MODAL QRIS ZOOM -->
-  <div id="qrisZoomModal" onclick="closeQrisZoom()" class="hidden fixed inset-0 bg-[#111110]/75 backdrop-blur-sm flex justify-center items-center z-50 p-4">
-    <div onclick="event.stopPropagation()" class="bg-white rounded-2xl border border-[#E6E4DD] max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-[#E6E4DD] pb-3">
-        <h3 class="text-sm font-bold text-[#111110]">QRIS Diginus Store</h3>
-        <button type="button" onclick="closeQrisZoom()" class="p-1 rounded text-[#6B6A65] hover:text-[#111110]">
+  <div id="qrisZoomModal" onclick="closeQrisZoom()" class="hidden fixed inset-0 bg-[#142B50]/75 backdrop-blur-sm flex justify-center items-center z-50 p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-2xl border border-[#CFE3F3] max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[#E4EFF8] pb-3">
+        <h3 class="text-sm font-extrabold text-[#142B50]">QRIS Diginus Store</h3>
+        <button type="button" onclick="closeQrisZoom()" class="p-1 rounded text-[#142B50]/60 hover:text-[#142B50]">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
       </div>
-      <img src="qris.jpg" alt="QRIS Diginus Store" class="w-full max-w-[260px] mx-auto rounded-lg border border-[#E6E4DD]">
-      <p class="text-xs text-[#52514D]">Total Tagihan: <b id="qrisZoomTotal" class="font-sans text-[#111110]">Rp 0</b></p>
-      <a href="qris.jpg" target="_blank" download="QRIS_Diginus_Store.jpg" class="block w-full bg-[#111110] hover:bg-[#1D4ED8] text-white py-3 rounded-lg text-xs font-bold transition-colors">
+      <img src="qris.jpg" alt="QRIS Diginus Store" class="w-full max-w-[260px] mx-auto rounded-lg border border-[#CFE3F3]">
+      <p class="text-xs text-[#142B50]/75">Total Tagihan: <b id="qrisZoomTotal" class="text-[#1454E9] tabular-nums">Rp 0</b></p>
+      <a href="qris.jpg" target="_blank" download="QRIS_Diginus_Store.jpg" class="block w-full bg-[#0A829E] hover:bg-[#1454E9] text-white py-3 rounded-lg text-xs font-bold transition-colors">
         Download Gambar QRIS
       </a>
     </div>

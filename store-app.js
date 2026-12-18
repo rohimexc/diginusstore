@@ -137,8 +137,8 @@
 
     const btnPesanan = $('tab-pesanan-btn');
     const btnKlaim = $('tab-klaim-btn');
-    const baseInactive = 'px-3.5 sm:px-4 py-1.5 text-xs font-semibold rounded-md text-[#6B6A65] hover:text-[#111110] transition-all';
-    const baseActive = 'px-3.5 sm:px-4 py-1.5 text-xs font-semibold rounded-md bg-white text-[#111110] shadow-xs transition-all';
+    const baseInactive = 'px-3.5 sm:px-4 py-1.5 text-xs font-semibold rounded-md text-[#CFE3F3] hover:text-white transition-all';
+    const baseActive = 'px-3.5 sm:px-4 py-1.5 text-xs font-bold rounded-md bg-white text-[#142B50] shadow-xs transition-all';
 
     btnPesanan.className = tabName === 'pesanan' ? baseActive : baseInactive;
     btnKlaim.className = tabName === 'klaim' ? baseActive : baseInactive;
@@ -221,8 +221,8 @@
     document.querySelectorAll('.sort-chip').forEach((btn) => {
       const active = btn.dataset.sort === mode;
       btn.className = active
-        ? 'sort-chip px-3 py-1.5 rounded-md text-xs font-semibold bg-[#111110] text-white whitespace-nowrap'
-        : 'sort-chip px-3 py-1.5 rounded-md text-xs font-semibold bg-white border border-[#E6E4DD] text-[#52514D] hover:border-[#111110] whitespace-nowrap';
+        ? 'sort-chip px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#142B50] text-white whitespace-nowrap'
+        : 'sort-chip px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#CFE3F3] text-[#142B50] hover:border-[#1454E9] whitespace-nowrap';
     });
     renderProductCards(true);
   };
@@ -247,10 +247,10 @@
 
     if (list.length === 0) {
       grid.innerHTML = `
-        <div class="sm:col-span-2 bg-white rounded-xl border border-[#E6E4DD] p-8 text-center space-y-2">
-          <div class="text-sm font-bold text-[#111110]">Layanan tidak ditemukan</div>
-          <p class="text-xs text-[#6B6A65]">Coba kata kunci lain atau tampilkan semua paket.</p>
-          <button type="button" onclick="resetCatalogFilter()" class="mt-2 px-4 py-2 rounded-lg bg-[#111110] text-white text-xs font-semibold">Tampilkan Semua</button>
+        <div class="sm:col-span-2 bg-white rounded-xl border border-[#CFE3F3] p-8 text-center space-y-2">
+          <div class="text-sm font-bold text-[#142B50]">Layanan tidak ditemukan</div>
+          <p class="text-xs text-[#0A829E]">Coba kata kunci lain atau tampilkan semua paket.</p>
+          <button type="button" onclick="resetCatalogFilter()" class="mt-2 px-4 py-2 rounded-lg bg-[#0A829E] hover:bg-[#1454E9] text-white text-xs font-bold">Tampilkan Semua</button>
         </div>
       `;
       return;
@@ -265,40 +265,40 @@
       const terjual = 500 + Number(p.terjual || 0);
 
       return `
-        <article class="product-card bg-white rounded-xl border ${isSelected ? 'border-[#111110] ring-1 ring-[#111110]' : 'border-[#E6E4DD] hover:border-[#111110]'} p-5 flex flex-col justify-between gap-5 transition-colors">
+        <article class="product-card bg-white rounded-xl border ${isSelected ? 'border-[#1454E9] ring-2 ring-[#1454E9]/20 shadow-sm' : 'border-[#CFE3F3] hover:border-[#1454E9]'} p-5 flex flex-col justify-between gap-5 transition-all">
           <div class="space-y-3">
-            <div class="flex items-center justify-between gap-2 border-b border-[#F1EFE9] pb-2.5">
-              <span class="font-sans text-[10px] font-medium uppercase tracking-[0.14em] text-[#6B6A65]">
+            <div class="flex items-center justify-between gap-2 border-b border-[#F0F7FC] pb-2.5">
+              <span class="font-sans text-[10px] font-bold uppercase tracking-[0.12em] text-[#0A829E]">
                 ${catalogNo} · ${escapeHtml(meta.tag)}
               </span>
               ${isSelected
-                ? `<span class="font-sans text-[10px] font-semibold uppercase tracking-wider text-[#1D4ED8]">Dipilih (${qty})</span>`
-                : `<span class="font-sans text-[11px] font-medium text-[#6B6A65] tabular-nums">${terjual.toLocaleString('id-ID')} terjual</span>`
+                ? `<span class="font-sans text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#1454E9] text-white">Dipilih (${qty})</span>`
+                : `<span class="font-sans text-[11px] font-semibold text-[#142B50]/70 tabular-nums">${terjual.toLocaleString('id-ID')} terjual</span>`
               }
             </div>
 
-            <h3 class="text-[15px] font-bold text-[#111110] leading-snug tracking-tight">
+            <h3 class="text-[15px] font-extrabold text-[#142B50] leading-snug tracking-tight">
               ${escapeHtml(p.nama)}
             </h3>
           </div>
 
           <div class="space-y-3 pt-1">
-            <div class="flex items-baseline justify-between gap-2">
+            <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="font-sans text-[10px] uppercase tracking-wider text-[#6B6A65]">Harga</span>
-                ${isSelected ? `<span class="text-[11px] text-[#6B6A65] tabular-nums">· ${terjual.toLocaleString('id-ID')} terjual</span>` : ''}
+                <span class="font-sans text-[10px] font-bold uppercase tracking-wider text-[#0A829E]">Harga</span>
+                ${isSelected ? `<span class="text-[11px] text-[#142B50]/70 tabular-nums">· ${terjual.toLocaleString('id-ID')} terjual</span>` : ''}
               </div>
-              <span class="font-sans tabular-nums text-base font-semibold text-[#111110]">${formatRupiah(p.harga)}</span>
+              <span class="font-sans tabular-nums text-sm font-extrabold px-2.5 py-1 rounded-md bg-[#FFBA49]/25 text-[#142B50] border border-[#FFBA49]/60">${formatRupiah(p.harga)}</span>
             </div>
 
             ${isSelected ? `
-              <div class="flex items-center justify-between gap-2 bg-[#FAF9F6] border border-[#111110] rounded-lg p-1">
-                <button type="button" onclick="ubahQtyProduk(decodeURIComponent('${encodedName}'), -1)" class="w-8 h-8 rounded bg-white hover:bg-[#EFECE4] text-[#111110] font-bold text-sm border border-[#E6E4DD] transition-colors flex items-center justify-center">−</button>
-                <span class="font-sans tabular-nums text-xs font-semibold text-[#111110]">${qty}x</span>
-                <button type="button" onclick="ubahQtyProduk(decodeURIComponent('${encodedName}'), 1)" class="w-8 h-8 rounded bg-[#111110] hover:bg-[#1D4ED8] text-white font-bold text-sm transition-colors flex items-center justify-center">+</button>
+              <div class="flex items-center justify-between gap-2 bg-[#F0F7FC] border border-[#1454E9] rounded-lg p-1">
+                <button type="button" onclick="ubahQtyProduk(decodeURIComponent('${encodedName}'), -1)" class="w-8 h-8 rounded bg-white hover:bg-[#CFE3F3] text-[#142B50] font-bold text-sm border border-[#CFE3F3] transition-colors flex items-center justify-center">−</button>
+                <span class="font-sans tabular-nums text-xs font-extrabold text-[#142B50]">${qty}x</span>
+                <button type="button" onclick="ubahQtyProduk(decodeURIComponent('${encodedName}'), 1)" class="w-8 h-8 rounded bg-[#0A829E] hover:bg-[#1454E9] text-white font-bold text-sm transition-colors flex items-center justify-center">+</button>
               </div>
             ` : `
-              <button type="button" onclick="ubahQtyProduk(decodeURIComponent('${encodedName}'), 1)" class="w-full py-2.5 px-4 rounded-lg bg-[#111110] hover:bg-[#1D4ED8] text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5">
+              <button type="button" onclick="ubahQtyProduk(decodeURIComponent('${encodedName}'), 1)" class="w-full py-2.5 px-4 rounded-lg bg-[#0A829E] hover:bg-[#1454E9] text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5">
                 <span>Pilih Paket</span>
               </button>
             `}
@@ -398,19 +398,19 @@
       const subtotal = item.harga * item.qty;
       const encodedName = encodeURIComponent(item.produk);
       return `
-        <div class="flex items-center justify-between gap-2.5 bg-[#FAF9F6] border border-[#E6E4DD] rounded-lg px-3 py-2.5">
+        <div class="flex items-center justify-between gap-2.5 bg-[#F0F7FC] border border-[#CFE3F3] rounded-lg px-3 py-2.5">
           <div class="min-w-0 flex-1">
-            <div class="text-xs font-bold text-[#111110] truncate">${escapeHtml(item.produk)}</div>
-            <div class="font-sans text-[11px] text-[#6B6A65] tabular-nums">${item.qty} × ${formatRupiah(item.harga)}</div>
+            <div class="text-xs font-bold text-[#142B50] truncate">${escapeHtml(item.produk)}</div>
+            <div class="font-sans text-[11px] text-[#0A829E] font-medium tabular-nums">${item.qty} × ${formatRupiah(item.harga)}</div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <div class="flex items-center gap-1 bg-white border border-[#E6E4DD] rounded px-1 py-0.5">
-              <button type="button" onclick="ubahQtyProduk(decodeURIComponent('${encodedName}'), -1)" class="w-5 h-5 text-xs font-bold text-[#52514D] hover:text-[#111110]">−</button>
-              <span class="font-sans text-xs font-semibold px-1 tabular-nums">${item.qty}</span>
-              <button type="button" onclick="ubahQtyProduk(decodeURIComponent('${encodedName}'), 1)" class="w-5 h-5 text-xs font-bold text-[#1D4ED8]">+</button>
+            <div class="flex items-center gap-1 bg-white border border-[#CFE3F3] rounded px-1 py-0.5">
+              <button type="button" onclick="ubahQtyProduk(decodeURIComponent('${encodedName}'), -1)" class="w-5 h-5 text-xs font-bold text-[#142B50] hover:text-[#1454E9]">−</button>
+              <span class="font-sans text-xs font-bold px-1 tabular-nums text-[#142B50]">${item.qty}</span>
+              <button type="button" onclick="ubahQtyProduk(decodeURIComponent('${encodedName}'), 1)" class="w-5 h-5 text-xs font-bold text-[#0A829E] hover:text-[#1454E9]">+</button>
             </div>
-            <span class="font-sans tabular-nums text-xs font-semibold text-[#111110] min-w-[70px] text-right">${formatRupiah(subtotal)}</span>
-            <button type="button" onclick="hapusDariKeranjang(${index})" class="text-[#9A9891] hover:text-red-600 p-1" title="Hapus">
+            <span class="font-sans tabular-nums text-xs font-extrabold text-[#142B50] min-w-[70px] text-right">${formatRupiah(subtotal)}</span>
+            <button type="button" onclick="hapusDariKeranjang(${index})" class="text-slate-400 hover:text-red-600 p-1" title="Hapus">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
           </div>

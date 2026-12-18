@@ -100,11 +100,11 @@
     }
   </style>
 </head>
-<body class="bg-[#FAF9F6] dark:bg-slate-950 text-[#111110] dark:text-slate-100 min-h-[100dvh] transition-colors duration-200">
+<body class="bg-[#F0F7FC] dark:bg-slate-950 text-[#142B50] dark:text-slate-100 min-h-[100dvh] transition-colors duration-200">
 
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] pointer-events-none opacity-0 translate-y-3 transition-all duration-200 px-4 w-full max-w-md">
-    <div id="toastInner" class="bg-[#111110] dark:bg-slate-800 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-xl border border-slate-700/60 flex items-center gap-2.5 justify-center text-center"></div>
+    <div id="toastInner" class="bg-[#142B50] dark:bg-slate-800 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-xl border border-white/15 flex items-center gap-2.5 justify-center text-center"></div>
   </div>
 
   <!-- ========================================================= -->
@@ -112,45 +112,45 @@
   <!-- ========================================================= -->
   <main id="loginView" class="min-h-[100dvh] flex flex-col justify-center items-center p-4 sm:p-6">
     <div class="w-full max-w-md space-y-4">
-      <div id="loginCard" class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-[#E6E4DD] dark:border-slate-800 p-6 sm:p-8">
+      <div id="loginCard" class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-[#CFE3F3] dark:border-slate-800 p-6 sm:p-8">
         <!-- Header Brand -->
-        <div class="flex flex-col items-center text-center mb-6 pb-6 border-b border-[#E6E4DD] dark:border-slate-800">
+        <div class="flex flex-col items-center text-center mb-6 pb-6 border-b border-[#E4EFF8] dark:border-slate-800">
           <img src="logo diginus store.png" alt="Diginus Store" class="w-11 h-11 object-contain mb-3.5">
-          <span class="font-sans text-[10px] font-medium uppercase tracking-[0.16em] text-[#6B6A65] dark:text-slate-400 mb-2">
+          <span class="font-sans text-[10px] font-bold uppercase tracking-[0.16em] px-2.5 py-0.5 rounded-full bg-[#FFBA49] text-[#142B50] mb-2.5">
             Diginus Store · Koleksi Terproteksi
           </span>
-          <h1 class="text-2xl sm:text-[28px] font-extrabold text-[#111110] dark:text-white tracking-tight leading-tight">
-            Portal <span class="text-[#1D4ED8] dark:text-blue-400">E-Book</span> CPNS
+          <h1 class="text-2xl sm:text-[28px] font-extrabold text-[#142B50] dark:text-white tracking-tight leading-tight">
+            Portal <span class="text-[#1454E9] dark:text-blue-400">E-Book</span> CPNS
           </h1>
-          <p class="text-sm text-[#52514D] dark:text-slate-400 mt-2 leading-relaxed max-w-xs">
+          <p class="text-sm text-[#142B50]/75 dark:text-slate-400 mt-2 leading-relaxed max-w-xs">
             Masukkan email yang didaftarkan Admin untuk membaca koleksi modul &amp; soal CPNS dalam mode pratinjau.
           </p>
         </div>
 
         <!-- Editorial Index Strip -->
-        <div class="grid grid-cols-3 divide-x divide-[#E6E4DD] dark:divide-slate-800 border border-[#E6E4DD] dark:border-slate-800 rounded-xl mb-6 text-center bg-[#FAF9F6] dark:bg-slate-800/50">
+        <div class="grid grid-cols-3 divide-x divide-[#CFE3F3] dark:divide-slate-800 border border-[#CFE3F3] dark:border-slate-800 rounded-xl mb-6 text-center bg-[#F0F7FC] dark:bg-slate-800/50">
           <div class="py-2.5 px-2">
-            <div class="font-sans text-sm font-semibold text-[#111110] dark:text-white">06</div>
-            <div class="text-[11px] font-medium text-[#6B6A65] dark:text-slate-400">Folder</div>
+            <div class="font-sans text-sm font-extrabold text-[#142B50] dark:text-white">06</div>
+            <div class="text-[11px] font-medium text-[#0A829E] dark:text-slate-400">Folder</div>
           </div>
           <div class="py-2.5 px-2">
-            <div class="font-sans text-sm font-semibold text-[#111110] dark:text-white">116</div>
-            <div class="text-[11px] font-medium text-[#6B6A65] dark:text-slate-400">E-Book PDF</div>
+            <div class="font-sans text-sm font-extrabold text-[#142B50] dark:text-white">116</div>
+            <div class="text-[11px] font-medium text-[#0A829E] dark:text-slate-400">E-Book PDF</div>
           </div>
           <div class="py-2.5 px-2">
-            <div class="font-sans text-sm font-semibold text-[#1D4ED8] dark:text-blue-400">Preview</div>
-            <div class="text-[11px] font-medium text-[#6B6A65] dark:text-slate-400">Anti-Share</div>
+            <div class="font-sans text-sm font-extrabold text-[#1454E9] dark:text-blue-400">Preview</div>
+            <div class="text-[11px] font-medium text-[#0A829E] dark:text-slate-400">Anti-Share</div>
           </div>
         </div>
 
         <!-- User Email Form -->
         <form id="userLoginForm" onsubmit="handleUserLogin(event)" class="space-y-3.5">
           <div>
-            <label for="userEmailInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+            <label for="userEmailInput" class="block text-xs font-bold uppercase tracking-wider text-[#142B50] dark:text-slate-300 mb-1.5">
               Email Terdaftar
             </label>
             <div class="relative">
-              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#0A829E]">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"></path>
                 </svg>
@@ -162,7 +162,7 @@
                 autocomplete="email"
                 required
                 placeholder="contoh: namaanda@gmail.com"
-                class="w-full pl-10 pr-4 py-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+                class="w-full pl-10 pr-4 py-3.5 rounded-xl bg-[#F0F7FC] dark:bg-slate-800 border border-[#CFE3F3] dark:border-slate-700 text-sm font-medium text-[#142B50] dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-[#1454E9]/20 focus:border-[#1454E9] outline-none transition-all"
               >
             </div>
           </div>
@@ -170,7 +170,7 @@
           <button
             type="submit"
             id="btnUserLogin"
-            class="w-full bg-slate-900 hover:bg-black dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-lg shadow-slate-300/60 dark:shadow-blue-950/40 transition-all active:scale-[0.99] flex items-center justify-center gap-2"
+            class="w-full bg-[#0A829E] hover:bg-[#1454E9] dark:bg-[#0A829E] dark:hover:bg-[#1454E9] text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-sm transition-all active:scale-[0.99] flex items-center justify-center gap-2"
           >
             <span>Buka Koleksi Materi</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -182,14 +182,14 @@
         </form>
 
         <!-- Footer Controls -->
-        <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-          <button type="button" onclick="toggleTheme()" class="inline-flex items-center gap-1.5 hover:text-slate-800 dark:hover:text-slate-200 font-medium transition-colors">
+        <div class="mt-6 pt-5 border-t border-[#E4EFF8] dark:border-slate-800 flex items-center justify-between text-xs text-[#142B50]/70 dark:text-slate-400">
+          <button type="button" onclick="toggleTheme()" class="inline-flex items-center gap-1.5 hover:text-[#142B50] dark:hover:text-slate-200 font-medium transition-colors">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
             </svg>
             <span class="theme-label">Mode Gelap</span>
           </button>
-          <button type="button" onclick="openAdminGate()" class="inline-flex items-center gap-1 font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+          <button type="button" onclick="openAdminGate()" class="inline-flex items-center gap-1 font-bold text-[#1454E9] dark:text-blue-400 hover:underline">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
             </svg>
@@ -240,25 +240,27 @@
   <!-- VIEW 2: ADMIN CONSOLE                                     -->
   <!-- ========================================================= -->
   <section id="adminView" class="hidden min-h-[100dvh] flex flex-col">
-    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <header class="sticky top-0 z-30 bg-[#142B50] text-white border-b border-white/10 shadow-sm">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <img src="logo diginus store.png" alt="Diginus" class="w-9 h-9 object-contain shrink-0">
+          <div class="w-9 h-9 rounded-lg bg-white flex items-center justify-center shrink-0">
+            <img src="logo diginus store.png" alt="Diginus" class="w-6 h-6 object-contain">
+          </div>
           <div class="min-w-0">
-            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white truncate">Admin Akses CPNS</h1>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Kelola whitelist email pembeli secara real-time</p>
+            <h1 class="text-base sm:text-lg font-extrabold text-white truncate">Admin Akses CPNS</h1>
+            <p class="text-[11px] text-[#CFE3F3] truncate">Kelola whitelist email pembeli secara real-time</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="enterPortalAsAdmin()" class="px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors">
+          <button type="button" onclick="enterPortalAsAdmin()" class="px-3 py-2 rounded-lg bg-[#FFBA49] hover:bg-[#f5ad38] text-[#142B50] text-xs font-extrabold transition-colors">
             Lihat Preview
           </button>
-          <button type="button" onclick="toggleTheme()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" title="Ganti Tema">
+          <button type="button" onclick="toggleTheme()" class="p-2 rounded-lg border border-white/20 text-[#CFE3F3] hover:text-white hover:bg-white/10" title="Ganti Tema">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
             </svg>
           </button>
-          <button type="button" onclick="logoutAll()" class="px-3 py-2 rounded-xl bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 text-xs font-bold hover:bg-red-100 transition-colors">
+          <button type="button" onclick="logoutAll()" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-red-500 text-white text-xs font-bold transition-colors">
             Keluar
           </button>
         </div>
@@ -322,7 +324,7 @@
               <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                 Otomatis mengirim pesan akses ke <b>Email</b> pembeli, dan juga ke <b>WhatsApp</b> jika nomor WA diisi.
               </p>
-              <button type="submit" id="btnAdminAdd" class="w-full bg-slate-900 hover:bg-black dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-bold text-sm py-3 rounded-xl transition-all">
+              <button type="submit" id="btnAdminAdd" class="w-full bg-[#0A829E] hover:bg-[#1454E9] text-white font-bold text-sm py-3 rounded-xl transition-all">
                 + Daftarkan &amp; Kirim Akses
               </button>
               <div id="adminAddMsg" class="hidden text-xs font-semibold rounded-xl p-2.5 text-center"></div>
@@ -368,21 +370,23 @@
   <!-- VIEW 3: PORTAL EXPLORER & PROTECTED PDF PREVIEW           -->
   <!-- ========================================================= -->
   <section id="portalView" class="hidden min-h-[100dvh] flex flex-col">
-    <!-- Top App Bar -->
-    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <!-- Top App Bar (Deep Navy) -->
+    <header class="sticky top-0 z-30 bg-[#142B50] text-white border-b border-white/10 shadow-sm">
       <div class="px-3 sm:px-5 h-16 flex items-center justify-between gap-2 sm:gap-4">
-        <!-- Left: Brand & Mobile Sidebar Toggle -->
+        <!-- Left: Brand -->
         <div class="flex items-center gap-2.5 min-w-0">
-          <img src="logo diginus store.png" alt="Diginus Store" class="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-white flex items-center justify-center shrink-0">
+            <img src="logo diginus store.png" alt="Diginus Store" class="w-6 h-6 object-contain">
+          </div>
           <div class="min-w-0">
-            <div class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate leading-tight">CPNS Library</div>
-            <div id="portalUserBadge" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate max-w-[150px] sm:max-w-[240px]"></div>
+            <div class="text-sm sm:text-base font-extrabold text-white truncate leading-tight">CPNS Library</div>
+            <div id="portalUserBadge" class="text-[11px] font-medium text-[#CFE3F3] truncate max-w-[150px] sm:max-w-[240px]"></div>
           </div>
         </div>
 
         <!-- Center: Search (Desktop) -->
         <div class="hidden md:flex flex-1 max-w-md relative">
-          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#0A829E]">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
             </svg>
@@ -392,30 +396,30 @@
             id="desktopSearchInput"
             oninput="onSearchInput(this.value)"
             placeholder="Cari dari 116 E-Book CPNS... (Ctrl+K)"
-            class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-blue-500 focus:bg-white dark:focus:bg-slate-800 text-xs sm:text-sm outline-none transition-all"
+            class="w-full pl-10 pr-4 py-2 rounded-xl bg-white text-[#142B50] placeholder:text-slate-400 border border-transparent focus:border-[#FFBA49] text-xs sm:text-sm outline-none transition-all"
           >
         </div>
 
         <!-- Right: Actions -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button id="btnBackAdmin" type="button" onclick="switchToAdminView()" class="hidden px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
+          <button id="btnBackAdmin" type="button" onclick="switchToAdminView()" class="hidden px-2.5 py-1.5 rounded-lg bg-[#FFBA49] text-[#142B50] text-xs font-extrabold">
             Panel Admin
           </button>
-          <button type="button" onclick="toggleTheme()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" title="Mode Terang / Gelap">
+          <button type="button" onclick="toggleTheme()" class="p-2 rounded-lg border border-white/20 text-[#CFE3F3] hover:text-white hover:bg-white/10" title="Mode Terang / Gelap">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
             </svg>
           </button>
-          <button type="button" onclick="logoutAll()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/50 dark:hover:text-red-400 text-xs font-bold transition-colors">
+          <button type="button" onclick="logoutAll()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-white/10 hover:bg-red-500 text-white text-xs font-bold transition-colors">
             Keluar
           </button>
         </div>
       </div>
 
-      <!-- Mobile Search & Filter Strip -->
+      <!-- Mobile Search Strip -->
       <div class="md:hidden px-3 pb-3 space-y-2">
         <div class="relative">
-          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#0A829E]">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
             </svg>
@@ -425,7 +429,7 @@
             id="mobileSearchInput"
             oninput="onSearchInput(this.value)"
             placeholder="Cari judul E-Book atau materi..."
-            class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium outline-none focus:ring-2 focus:ring-blue-500"
+            class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white text-[#142B50] placeholder:text-slate-400 text-xs font-medium outline-none focus:ring-2 focus:ring-[#FFBA49]"
           >
         </div>
       </div>
@@ -448,7 +452,7 @@
       </aside>
 
       <!-- MAIN STAGE (Desktop Overview / Desktop Reader / Mobile Explorer) -->
-      <main id="mainStage" class="flex-1 flex flex-col min-w-0 bg-slate-50 dark:bg-slate-950 lg:h-full lg:overflow-hidden">
+      <main id="mainStage" class="flex-1 flex flex-col min-w-0 bg-[#F0F7FC] dark:bg-slate-950 lg:h-full lg:overflow-hidden">
         <!-- Mobile Filter Bar -->
         <div class="lg:hidden px-3 pt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <button type="button" onclick="setFilterMode('all')" data-filter="all" class="filter-chip px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap">Semua</button>
@@ -460,23 +464,23 @@
         <!-- OVERVIEW / MOBILE EXPLORER VIEW -->
         <div id="explorerContainer" class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-6">
           <div id="explorerScrollContent" class="space-y-6">
-          <!-- Progress Banner (Editorial Header, No Dark Gradient Box) -->
-          <div id="progressBanner" class="bg-white dark:bg-slate-900 rounded-2xl border border-[#E6E4DD] dark:border-slate-800 p-5 sm:p-6">
+          <!-- Progress Banner (Soft Sky Blue Section) -->
+          <div id="progressBanner" class="bg-[#CFE3F3] dark:bg-slate-900 rounded-2xl border border-[#B8D4EB] dark:border-slate-800 p-5 sm:p-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <span class="font-sans text-[10px] font-medium uppercase tracking-[0.16em] text-[#6B6A65] dark:text-slate-400">Direktori Utama CPNS</span>
-                <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-[#111110] dark:text-white mt-0.5">
-                  Perpustakaan <span class="text-[#1D4ED8] dark:text-blue-400">Belajar</span> CPNS
+                <span class="font-sans text-[10px] font-bold uppercase tracking-[0.16em] text-[#0A829E] dark:text-slate-400">Direktori Utama CPNS</span>
+                <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-[#142B50] dark:text-white mt-0.5">
+                  Perpustakaan <span class="text-[#1454E9] dark:text-blue-400">Belajar</span> CPNS
                 </h2>
-                <p class="text-xs sm:text-sm text-[#52514D] dark:text-slate-400 mt-1">Pilih folder modul untuk membaca pratinjau PDF secara langsung.</p>
+                <p class="text-xs sm:text-sm text-[#142B50]/80 dark:text-slate-400 mt-1">Pilih folder modul untuk membaca pratinjau PDF secara langsung.</p>
               </div>
-              <div class="bg-[#FAF9F6] dark:bg-slate-800/70 border border-[#E6E4DD] dark:border-slate-700 rounded-xl px-4 py-3 shrink-0 min-w-[180px]">
-                <div class="flex items-center justify-between text-xs font-semibold text-[#52514D] dark:text-slate-300 mb-1.5">
+              <div class="bg-white dark:bg-slate-800/70 border border-[#B8D4EB] dark:border-slate-700 rounded-xl px-4 py-3 shrink-0 min-w-[180px]">
+                <div class="flex items-center justify-between text-xs font-bold text-[#142B50] dark:text-slate-300 mb-1.5">
                   <span>Progres Baca</span>
-                  <span id="progressText" class="font-sans font-semibold text-[#111110] dark:text-white">0 / 116</span>
+                  <span id="progressText" class="font-sans font-extrabold text-[#1454E9] dark:text-white">0 / 116</span>
                 </div>
-                <div class="w-full h-1.5 rounded-full bg-[#E6E4DD] dark:bg-slate-700 overflow-hidden">
-                  <div id="progressBar" class="h-full bg-[#111110] dark:bg-blue-500 rounded-full" style="width: 0%"></div>
+                <div class="w-full h-2 rounded-full bg-[#F0F7FC] dark:bg-slate-700 overflow-hidden border border-[#CFE3F3] dark:border-slate-600">
+                  <div id="progressBar" class="h-full bg-[#0A829E] dark:bg-blue-500 rounded-full" style="width: 0%"></div>
                 </div>
               </div>
             </div>
