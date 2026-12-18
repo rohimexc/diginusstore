@@ -30,6 +30,180 @@
   };
 
   // =======================================================================
+  // ANIMATION ENGINE: GSAP + SCROLLTRIGGER + LENIS
+  // =======================================================================
+  const anim = {
+    windowLenis: null,
+    explorerLenis: null,
+    reducedMotion: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    batchTriggers: []
+  };
+
+  function hasGsap() {
+    return typeof window.gsap !== 'undefined' && !anim.reducedMotion;
+  }
+
+  function isDesktopLayout() {
+    return window.innerWidth >= 1024;
+  }
+
+  function initMotionFoundation() {
+    if (typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined') {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+    }
+
+    if (typeof window.Lenis === 'undefined' || anim.reducedMotion) return;
+
+    anim.windowLenis = new window.Lenis({
+      duration: 1.05,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      touchMultiplier: 1.5
+    });
+
+    if (typeof window.ScrollTrigger !== 'undefined') {
+      anim.windowLenis.on('scroll', window.ScrollTrigger.update);
+    }
+
+    if (typeof window.gsap !== 'undefined') {
+      window.gsap.ticker.add((time) => {
+        if (anim.windowLenis) anim.windowLenis.raf(time * 1000);
+        if (anim.explorerLenis) anim.explorerLenis.raf(time * 1000);
+      });
+      window.gsap.ticker.lagSmoothing(0);
+    } else {
+      function rafLoop(time) {
+        if (anim.windowLenis) anim.windowLenis.raf(time);
+        if (anim.explorerLenis) anim.explorerLenis.raf(time);
+        requestAnimationFrame(rafLoop);
+      }
+      requestAnimationFrame(rafLoop);
+    }
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        syncExplorerLenis();
+        if (typeof window.ScrollTrigger !== 'undefined') {
+          window.ScrollTrigger.refresh();
+        }
+      }, 180);
+    });
+  }
+
+  function syncExplorerLenis() {
+    if (typeof window.Lenis === 'undefined' || anim.reducedMotion) return;
+    const portalVisible = $('portalView') && !$('portalView').classList.contains('hidden');
+    const wrapper = $('explorerContainer');
+    const content = $('explorerScrollContent');
+
+    if (portalVisible && isDesktopLayout() && wrapper && content) {
+      if (!anim.explorerLenis) {
+        anim.explorerLenis = new window.Lenis({
+          wrapper,
+          content,
+          duration: 1.0,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          smoothWheel: true
+        });
+        if (typeof window.ScrollTrigger !== 'undefined') {
+          anim.explorerLenis.on('scroll', window.ScrollTrigger.update);
+        }
+      } else {
+        anim.explorerLenis.resize();
+      }
+    } else if (anim.explorerLenis) {
+      anim.explorerLenis.destroy();
+      anim.explorerLenis = null;
+    }
+  }
+
+  function scrollToTopSmooth() {
+    if (isDesktopLayout() && anim.explorerLenis) {
+      anim.explorerLenis.scrollTo(0, { immediate: false });
+    } else if (anim.windowLenis) {
+      anim.windowLenis.scrollTo(0, { immediate: false });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }
+
+  function animateLoginEntrance() {
+    if (!hasGsap()) return;
+    const card = $('loginCard');
+    if (!card) return;
+    window.gsap.fromTo(
+      card,
+      { y: 24, opacity: 0, scale: 0.98 },
+      { y: 0, opacity: 1, scale: 1, duration: 0.65, ease: 'power3.out', clearProps: 'transform' }
+    );
+  }
+
+  function shakeElement(el) {
+    if (!hasGsap() || !el) return;
+    window.gsap.fromTo(
+      el,
+      { x: -7 },
+      { x: 0, duration: 0.45, ease: 'elastic.out(1, 0.3)', clearProps: 'transform' }
+    );
+  }
+
+  function animateAdminEntrance() {
+    if (!hasGsap()) return;
+    const stats = document.querySelectorAll('#adminView .admin-stat');
+    if (stats.length) {
+      window.gsap.fromTo(
+        stats,
+        { y: 16, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.45, stagger: 0.06, ease: 'power2.out', clearProps: 'transform' }
+      );
+    }
+  }
+
+  function clearPortalBatchTriggers() {
+    anim.batchTriggers.forEach((t) => {
+      if (t && typeof t.kill === 'function') t.kill();
+    });
+    anim.batchTriggers = [];
+  }
+
+  function animateExplorerCards() {
+    clearPortalBatchTriggers();
+    const cards = document.querySelectorAll('#explorerDynamicContent .anim-card');
+    if (!cards.length) return;
+
+    if (!hasGsap() || typeof window.ScrollTrigger === 'undefined') {
+      return;
+    }
+
+    const scroller = isDesktopLayout() ? $('explorerContainer') : window;
+    window.gsap.set(cards, { opacity: 0, y: 18 });
+
+    const created = window.ScrollTrigger.batch(cards, {
+      scroller,
+      start: 'top 94%',
+      once: true,
+      onEnter: (batch) => {
+        window.gsap.to(batch, {
+          opacity: 1,
+          y: 0,
+          duration: 0.45,
+          stagger: 0.045,
+          ease: 'power2.out',
+          overwrite: true,
+          clearProps: 'transform'
+        });
+      }
+    });
+
+    if (Array.isArray(created)) {
+      anim.batchTriggers.push(...created);
+    }
+    window.ScrollTrigger.refresh();
+  }
+
+  // =======================================================================
   // UTILITIES & API
   // =======================================================================
   function $(id) {
@@ -248,6 +422,7 @@
       } else {
         msg.textContent = res.message || 'Email belum terdaftar.';
         msg.className = 'text-xs font-semibold rounded-xl p-3 text-center bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900';
+        shakeElement($('loginCard'));
       }
     } catch (err) {
       msg.textContent = 'Gagal terhubung ke server. Periksa koneksi internet Anda.';
@@ -270,8 +445,16 @@
 
     renderWatermark(user.email || 'ADMIN DIGINUS');
     showView('portalView');
+    syncExplorerLenis();
     updateFilterChips();
     renderAllPortal();
+    if (hasGsap()) {
+      window.gsap.fromTo(
+        '#progressBanner',
+        { y: 18, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.5, ease: 'power3.out', clearProps: 'transform' }
+      );
+    }
   }
 
   window.logoutAll = function () {
@@ -288,7 +471,11 @@
     if (frame) frame.src = 'about:blank';
     $('readerContainer').classList.add('hidden');
     $('explorerContainer').classList.remove('hidden');
+    clearPortalBatchTriggers();
+    if (anim.windowLenis) anim.windowLenis.start();
     showView('loginView');
+    syncExplorerLenis();
+    animateLoginEntrance();
   };
 
   // =======================================================================
@@ -296,12 +483,22 @@
   // =======================================================================
   window.openAdminGate = function () {
     $('adminLoginMsg').classList.add('hidden');
-    $('adminKeyModal').classList.remove('hidden');
+    const modal = $('adminKeyModal');
+    modal.classList.remove('hidden');
+    if (anim.windowLenis) anim.windowLenis.stop();
+    if (hasGsap() && modal.firstElementChild) {
+      window.gsap.fromTo(
+        modal.firstElementChild,
+        { scale: 0.92, opacity: 0, y: 10 },
+        { scale: 1, opacity: 1, y: 0, duration: 0.28, ease: 'back.out(1.4)', clearProps: 'transform' }
+      );
+    }
     setTimeout(() => $('adminKeyInput').focus(), 60);
   };
 
   window.closeAdminGate = function () {
     $('adminKeyModal').classList.add('hidden');
+    if (anim.windowLenis) anim.windowLenis.start();
   };
 
   window.handleAdminLogin = async function (e) {
@@ -327,6 +524,7 @@
       } else {
         msg.textContent = res.message || 'Kunci Admin salah.';
         msg.classList.remove('hidden');
+        shakeElement($('adminKeyModal').firstElementChild);
       }
     } catch (_) {
       msg.textContent = 'Gagal menghubungi server API.';
@@ -338,9 +536,12 @@
   };
 
   window.switchToAdminView = function () {
+    if (anim.windowLenis) anim.windowLenis.start();
     showView('adminView');
+    syncExplorerLenis();
     renderAdminStats();
     renderAdminEmailList();
+    animateAdminEntrance();
   };
 
   window.enterPortalAsAdmin = function () {
@@ -520,7 +721,11 @@
     const readCount = state.flatFiles.filter((f) => state.readMap[f.id]).length;
     const pct = Math.round((readCount / total) * 100);
     $('progressText').textContent = `${readCount} / ${state.flatFiles.length}`;
-    $('progressBar').style.width = pct + '%';
+    if (hasGsap()) {
+      window.gsap.to($('progressBar'), { width: pct + '%', duration: 0.6, ease: 'power2.out' });
+    } else {
+      $('progressBar').style.width = pct + '%';
+    }
   }
 
   function renderRecent() {
@@ -640,7 +845,7 @@
       : 'hover:bg-slate-50 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200';
 
     return `
-      <button type="button" onclick="openFile('${file.id}')" class="w-full text-left ${compact ? 'px-3 py-2.5' : 'px-4 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm'} flex items-center gap-2.5 transition-all ${activeCls}">
+      <button type="button" onclick="openFile('${file.id}')" class="${compact ? '' : 'anim-card '}w-full text-left ${compact ? 'px-3 py-2.5' : 'px-4 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm'} flex items-center gap-2.5 transition-all ${activeCls}">
         <span class="w-7 h-7 rounded-lg ${isRead ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400' : 'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400'} flex items-center justify-center shrink-0 text-[9px] font-extrabold">
           ${isRead ? '✓' : 'PDF'}
         </span>
@@ -675,6 +880,7 @@
           : `<div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${results.map((f) => renderFileRow(f, false)).join('')}</div>`
         }
       `;
+      animateExplorerCards();
       return;
     }
 
@@ -698,6 +904,7 @@
             ${files.map((f) => renderFileRow(f, false)).join('')}
           </div>
         `;
+        animateExplorerCards();
         return;
       }
     }
@@ -715,7 +922,7 @@
           const pct = files.length ? Math.round((done / files.length) * 100) : 0;
 
           return `
-            <button type="button" onclick="selectFolder('${folder.id}')" class="text-left bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-blue-500 dark:hover:border-blue-500 hover:shadow-md transition-all group">
+            <button type="button" onclick="selectFolder('${folder.id}')" class="anim-card text-left bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-blue-500 dark:hover:border-blue-500 hover:shadow-md transition-all group">
               <div class="flex items-start justify-between gap-3 mb-4">
                 <div class="w-11 h-11 rounded-2xl bg-amber-50 dark:bg-amber-950/50 text-amber-500 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                   <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg>
@@ -739,6 +946,7 @@
         }).join('')}
       </div>
     `;
+    animateExplorerCards();
   }
 
   window.selectFolder = function (folderId) {
@@ -749,6 +957,7 @@
     }
     renderRecent();
     renderExplorerDynamic();
+    scrollToTopSmooth();
   };
 
   // =======================================================================
@@ -771,7 +980,18 @@
 
     // Show Reader, hide Explorer on desktop
     $('explorerContainer').classList.add('hidden');
-    $('readerContainer').classList.remove('hidden');
+    const readerEl = $('readerContainer');
+    readerEl.classList.remove('hidden');
+    if (!isDesktopLayout() && anim.windowLenis) {
+      anim.windowLenis.stop();
+    }
+    if (hasGsap()) {
+      window.gsap.fromTo(
+        readerEl,
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out', clearProps: 'transform' }
+      );
+    }
 
     // Load Drive preview URL
     const loader = $('iframeLoader');
@@ -797,6 +1017,8 @@
     $('pdfFrame').src = 'about:blank';
     $('readerContainer').classList.add('hidden');
     $('explorerContainer').classList.remove('hidden');
+    if (anim.windowLenis) anim.windowLenis.start();
+    syncExplorerLenis();
     renderAllPortal();
   };
 
@@ -877,6 +1099,8 @@
   document.addEventListener('DOMContentLoaded', async () => {
     applyTheme(localStorage.getItem(STORAGE_THEME) || 'light');
     installProtections();
+    initMotionFoundation();
+    animateLoginEntrance();
 
     const params = new URLSearchParams(window.location.search);
     if (params.get('mode') === 'admin') {

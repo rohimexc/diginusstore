@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -88,6 +88,16 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+
+    html.lenis, html.lenis body {
+      height: auto;
+    }
+    .lenis.lenis-smooth {
+      scroll-behavior: auto !important;
+    }
+    .lenis.lenis-stopped {
+      overflow: hidden;
+    }
   </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-[100dvh] transition-colors duration-200">
@@ -108,7 +118,7 @@
     </div>
 
     <div class="w-full max-w-md relative z-10 space-y-4">
-      <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-xl shadow-slate-200/70 dark:shadow-none border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8">
+      <div id="loginCard" class="bg-white dark:bg-slate-900 rounded-3xl shadow-xl shadow-slate-200/70 dark:shadow-none border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8">
         <!-- Header Brand -->
         <div class="flex flex-col items-center text-center mb-6">
           <div class="flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 mb-3.5 shadow-sm">
@@ -267,19 +277,19 @@
     <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
       <!-- Stats Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+        <div class="admin-stat bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
           <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Email</div>
           <div id="statTotal" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">0</div>
         </div>
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+        <div class="admin-stat bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
           <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Status Aktif</div>
           <div id="statAktif" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0</div>
         </div>
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+        <div class="admin-stat bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
           <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Nonaktif</div>
           <div id="statNonaktif" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">0</div>
         </div>
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+        <div class="admin-stat bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
           <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Login</div>
           <div id="statAkses" class="text-2xl font-extrabold text-blue-600 dark:text-blue-400 mt-1">0</div>
         </div>
@@ -450,9 +460,10 @@
         </div>
 
         <!-- OVERVIEW / MOBILE EXPLORER VIEW -->
-        <div id="explorerContainer" class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-6 space-y-6">
+        <div id="explorerContainer" class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-6">
+          <div id="explorerScrollContent" class="space-y-6">
           <!-- Progress Banner -->
-          <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white rounded-3xl p-5 sm:p-6 shadow-lg relative overflow-hidden">
+          <div id="progressBanner" class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white rounded-3xl p-5 sm:p-6 shadow-lg relative overflow-hidden">
             <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-blue-300 mb-1">Folder Utama CPNS</span>
@@ -465,7 +476,7 @@
                   <span id="progressText" class="font-extrabold text-white">0 / 116</span>
                 </div>
                 <div class="w-full h-2 rounded-full bg-white/20 overflow-hidden">
-                  <div id="progressBar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                  <div id="progressBar" class="h-full bg-emerald-400 rounded-full" style="width: 0%"></div>
                 </div>
               </div>
             </div>
@@ -479,6 +490,7 @@
 
           <!-- Mobile Active Folder Breadcrumb / Desktop Grid or Search Results -->
           <div id="explorerDynamicContent" class="space-y-4"></div>
+          </div>
         </div>
 
         <!-- PROTECTED PREVIEW READER STAGE (Desktop embedded / Mobile fullscreen overlay) -->
@@ -581,6 +593,9 @@
     </div>
   </section>
 
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
   <script src="cpns-app.js"></script>
 </body>
 </html>
