@@ -1,0 +1,621 @@
+// =========================================================================
+// store-app.js — Etalase Belanja Card Modern Diginus Store
+// =========================================================================
+
+(function () {
+  'use strict';
+
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycbwquRuvUVaQx6BEGkmKRo-gDmB55pWV7HWc4xVl83by5kn_h9JeYj1jvan0aQssjDmR/exec';
+
+  let statePesanan = [];
+  let daftarProduk = [];   // [{ nama, harga }]
+  let keranjang = [];      // [{ produk, harga, qty }]
+  let searchQuery = '';
+  let sortMode = 'default'; // default | cheapest | selected
+  let lockedRefCode = '';
+  let lenis = null;
+  let productTriggers = [];
+
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatRupiah(angka) {
+    return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+  }
+
+  // =======================================================================
+  // GAS API HELPER (tetap pakai text/plain agar bebas CORS preflight)
+  // =======================================================================
+  function callGAS(action, payload) {
+    return fetch(GAS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: action, payload: payload })
+    }).then((res) => res.json());
+  }
+
+  // =======================================================================
+  // GSAP + SCROLLTRIGGER + LENIS
+  // =======================================================================
+  function hasGsap() {
+    return typeof window.gsap !== 'undefined' && !reducedMotion;
+  }
+
+  function initMotion() {
+    if (typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined') {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+    }
+
+    if (typeof window.Lenis !== 'undefined' && !reducedMotion) {
+      lenis = new window.Lenis({
+        duration: 1.05,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        touchMultiplier: 1.4
+      });
+
+      if (typeof window.ScrollTrigger !== 'undefined') {
+        lenis.on('scroll', window.ScrollTrigger.update);
+      }
+
+      if (typeof window.gsap !== 'undefined') {
+        window.gsap.ticker.add((time) => lenis.raf(time * 1000));
+        window.gsap.ticker.lagSmoothing(0);
+      } else {
+        const loop = (t) => {
+          lenis.raf(t);
+          requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+      }
+    }
+
+    if (hasGsap() && $('heroBanner')) {
+      window.gsap.fromTo(
+        '#heroBanner',
+        { y: 20, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.65, ease: 'power3.out', clearProps: 'transform' }
+      );
+    }
+  }
+
+  function animateProductCards() {
+    productTriggers.forEach((t) => t && t.kill && t.kill());
+    productTriggers = [];
+
+    const cards = document.querySelectorAll('#productGrid .product-card');
+    if (!cards.length || !hasGsap() || typeof window.ScrollTrigger === 'undefined') return;
+
+    window.gsap.set(cards, { opacity: 0, y: 18 });
+    const created = window.ScrollTrigger.batch(cards, {
+      start: 'top 93%',
+      once: true,
+      onEnter: (batch) => {
+        window.gsap.to(batch, {
+          opacity: 1,
+          y: 0,
+          duration: 0.42,
+          stagger: 0.04,
+          ease: 'power2.out',
+          overwrite: true,
+          clearProps: 'transform'
+        });
+      }
+    });
+    if (Array.isArray(created)) productTriggers.push(...created);
+    window.ScrollTrigger.refresh();
+  }
+
+  window.scrollToCheckout = function () {
+    const target = $('checkoutSection');
+    if (!target) return;
+    if (lenis) {
+      lenis.scrollTo(target, { offset: -76 });
+    } else {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  // =======================================================================
+  // TABS & MODALS
+  // =======================================================================
+  window.switchTab = function (tabName) {
+    $('tab-pesanan').classList.remove('tab-active');
+    $('tab-klaim').classList.remove('tab-active');
+
+    const btnPesanan = $('tab-pesanan-btn');
+    const btnKlaim = $('tab-klaim-btn');
+    const baseInactive = 'px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-bold rounded-lg text-slate-500 hover:text-slate-900 transition-all';
+    const baseActive = 'px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-bold rounded-lg bg-white shadow-sm text-slate-900 transition-all';
+
+    btnPesanan.className = tabName === 'pesanan' ? baseActive : baseInactive;
+    btnKlaim.className = tabName === 'klaim' ? baseActive : baseInactive;
+
+    $('tab-' + tabName).classList.add('tab-active');
+    updateMobileBarVisibility();
+
+    if (tabName === 'pesanan' && typeof window.ScrollTrigger !== 'undefined') {
+      setTimeout(() => window.ScrollTrigger.refresh(), 60);
+    }
+  };
+
+  window.showModal = function (status, message) {
+    const modalOverlay = $('modalOverlay');
+    const modalTitle = $('modalTitle');
+    const modalMessage = $('modalMessage');
+    const modalIcon = $('modalIcon');
+
+    if (status === 'SUCCESS') {
+      modalIcon.className = 'mx-auto flex items-center justify-center h-20 w-20 rounded-full mb-5 bg-emerald-100 text-emerald-600';
+      modalIcon.innerHTML = '<svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>';
+      modalTitle.innerText = 'Pesanan Berhasil!';
+    } else {
+      modalIcon.className = 'mx-auto flex items-center justify-center h-20 w-20 rounded-full mb-5 bg-red-100 text-red-500';
+      modalIcon.innerHTML = '<svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>';
+      modalTitle.innerText = 'Oops, Periksa Kembali';
+    }
+    modalMessage.innerText = message;
+    modalOverlay.classList.add('modal-enter');
+    if (lenis) lenis.stop();
+  };
+
+  window.closeModal = function () {
+    $('modalOverlay').classList.remove('modal-enter');
+    if (lenis) lenis.start();
+  };
+
+  window.openQrisZoom = function () {
+    $('qrisZoomModal').classList.remove('hidden');
+    if (lenis) lenis.stop();
+  };
+
+  window.closeQrisZoom = function () {
+    $('qrisZoomModal').classList.add('hidden');
+    if (lenis) lenis.start();
+  };
+
+  // =======================================================================
+  // PRODUCT CATALOG CARDS
+  // =======================================================================
+  function getProductMeta(nama) {
+    const low = String(nama || '').toLowerCase();
+    if (low.includes('cpns') || low.includes('asn') || low.includes('ebook') || low.includes('modul')) {
+      return { tag: 'E-Book & Belajar', color: 'bg-blue-50 text-blue-700 border-blue-200/70' };
+    }
+    if (low.includes('canva') || low.includes('capcut') || low.includes('adobe') || low.includes('figma')) {
+      return { tag: 'Desain & Kreatif', color: 'bg-indigo-50 text-indigo-700 border-indigo-200/70' };
+    }
+    if (low.includes('gpt') || low.includes('ai') || low.includes('gemini') || low.includes('claude')) {
+      return { tag: 'AI Productivity', color: 'bg-emerald-50 text-emerald-700 border-emerald-200/70' };
+    }
+    if (low.includes('netflix') || low.includes('spotify') || low.includes('youtube') || low.includes('viu') || low.includes('disney')) {
+      return { tag: 'Hiburan Premium', color: 'bg-rose-50 text-rose-700 border-rose-200/70' };
+    }
+    return { tag: 'Layanan Digital', color: 'bg-slate-100 text-slate-700 border-slate-200/70' };
+  }
+
+  function getQtyInCart(namaProduk) {
+    const found = keranjang.find((item) => item.produk === namaProduk);
+    return found ? found.qty : 0;
+  }
+
+  window.filterProduk = function (val) {
+    searchQuery = (val || '').trim().toLowerCase();
+    renderProductCards(true);
+  };
+
+  window.setSortMode = function (mode) {
+    sortMode = mode;
+    document.querySelectorAll('.sort-chip').forEach((btn) => {
+      const active = btn.dataset.sort === mode;
+      btn.className = active
+        ? 'sort-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white whitespace-nowrap'
+        : 'sort-chip px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 whitespace-nowrap';
+    });
+    renderProductCards(true);
+  };
+
+  function renderProductCards(withScrollAnim) {
+    const grid = $('productGrid');
+    if (!grid) return;
+
+    let list = daftarProduk.slice();
+
+    if (searchQuery) {
+      list = list.filter((p) => String(p.nama || '').toLowerCase().includes(searchQuery));
+    }
+
+    if (sortMode === 'cheapest') {
+      list.sort((a, b) => Number(a.harga || 0) - Number(b.harga || 0));
+    } else if (sortMode === 'selected') {
+      list = list.filter((p) => getQtyInCart(p.nama) > 0);
+    }
+
+    if (list.length === 0) {
+      grid.innerHTML = `
+        <div class="sm:col-span-2 bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2">
+          <div class="text-sm font-bold text-slate-700">Layanan tidak ditemukan</div>
+          <p class="text-xs text-slate-400">Coba kata kunci lain atau tampilkan semua paket.</p>
+          <button type="button" onclick="resetCatalogFilter()" class="mt-2 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Tampilkan Semua</button>
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = list.map((p) => {
+      const qty = getQtyInCart(p.nama);
+      const isSelected = qty > 0;
+      const meta = getProductMeta(p.nama);
+      const encodedName = encodeURIComponent(p.nama);
+
+      return `
+        <article class="product-card bg-white rounded-2xl border ${isSelected ? 'border-blue-500 ring-2 ring-blue-500/15 shadow-md' : 'border-slate-200/90 hover:border-blue-300 hover:shadow-md'} p-5 flex flex-col justify-between gap-4 transition-all">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${meta.color}">
+                ${escapeHtml(meta.tag)}
+              </span>
+              ${isSelected
+                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">✓ Dipilih (${qty})</span>`
+                : `<span class="text-[10px] font-semibold text-emerald-600">● Tersedia</span>`
+              }
+            </div>
+
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
+              ${escapeHtml(p.nama)}
+            </h3>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 space-y-3">
+            <div class="flex items-baseline justify-between">
+              <span class="text-[11px] font-medium text-slate-400">Harga Paket</span>
+              <span class="text-lg font-extrabold text-blue-600">${formatRupiah(p.harga)}</span>
+            </div>
+
+            ${isSelected ? `
+              <div class="flex items-center justify-between gap-2 bg-blue-50 border border-blue-200 rounded-xl p-1.5">
+                <button type="button" onclick="ubahQtyProduk(decodeURIComponent('${encodedName}'), -1)" class="w-9 h-9 rounded-lg bg-white hover:bg-slate-100 text-slate-800 font-extrabold text-base shadow-sm transition-colors flex items-center justify-center">−</button>
+                <span class="text-sm font-extrabold text-blue-900">${qty}x di Keranjang</span>
+                <button type="button" onclick="ubahQtyProduk(decodeURIComponent('${encodedName}'), 1)" class="w-9 h-9 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-base shadow-sm transition-colors flex items-center justify-center">+</button>
+              </div>
+            ` : `
+              <button type="button" onclick="ubahQtyProduk(decodeURIComponent('${encodedName}'), 1)" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-blue-600 text-white font-bold text-xs sm:text-sm transition-all active:scale-[0.98] flex items-center justify-center gap-1.5">
+                <span>+ Pilih Paket</span>
+              </button>
+            `}
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    if (withScrollAnim) animateProductCards();
+  }
+
+  window.resetCatalogFilter = function () {
+    searchQuery = '';
+    if ($('searchProduk')) $('searchProduk').value = '';
+    window.setSortMode('default');
+  };
+
+  // =======================================================================
+  // CART LOGIC
+  // =======================================================================
+  window.ubahQtyProduk = function (namaProduk, delta) {
+    const produkInfo = daftarProduk.find((p) => p.nama === namaProduk);
+    if (!produkInfo) return;
+
+    const idx = keranjang.findIndex((item) => item.produk === namaProduk);
+    if (idx === -1 && delta > 0) {
+      keranjang.push({ produk: namaProduk, harga: produkInfo.harga, qty: delta });
+    } else if (idx !== -1) {
+      keranjang[idx].qty += delta;
+      if (keranjang[idx].qty <= 0) {
+        keranjang.splice(idx, 1);
+      }
+    }
+
+    renderKeranjang();
+    renderProductCards(false);
+
+    if (hasGsap() && $('headerCartBtn')) {
+      window.gsap.fromTo(
+        '#headerCartBtn',
+        { scale: 0.92 },
+        { scale: 1, duration: 0.3, ease: 'back.out(2)', clearProps: 'transform' }
+      );
+    }
+  };
+
+  window.hapusDariKeranjang = function (index) {
+    keranjang.splice(index, 1);
+    renderKeranjang();
+    renderProductCards(false);
+  };
+
+  function updateMobileBarVisibility() {
+    const bar = $('mobileCheckoutBar');
+    if (!bar) return;
+    const isPesananTab = $('tab-pesanan').classList.contains('tab-active');
+    if (isPesananTab && keranjang.length > 0) {
+      bar.classList.remove('hidden');
+    } else {
+      bar.classList.add('hidden');
+    }
+  }
+
+  function renderKeranjang() {
+    const listEl = $('listKeranjang');
+    const msgEl = $('msgKeranjang');
+    const totalEl = $('teksTotalBayar');
+    const headerCount = $('headerCartCount');
+    const badgeEl = $('cartItemBadge');
+    const qrisHint = $('qrisTotalHint');
+    const qrisZoomTotal = $('qrisZoomTotal');
+    const mobileCount = $('mobileBarCount');
+    const mobileTotal = $('mobileBarTotal');
+
+    const totalItems = keranjang.reduce((sum, item) => sum + item.qty, 0);
+    const totalHarga = keranjang.reduce((sum, item) => sum + (item.harga * item.qty), 0);
+    const totalStr = formatRupiah(totalHarga);
+
+    if (headerCount) headerCount.textContent = `${totalItems} Item`;
+    if (badgeEl) badgeEl.textContent = `${totalItems} Item`;
+    if (totalEl) totalEl.textContent = totalStr;
+    if (qrisHint) qrisHint.textContent = totalStr;
+    if (qrisZoomTotal) qrisZoomTotal.textContent = totalStr;
+    if (mobileCount) mobileCount.textContent = `${totalItems} Paket Dipilih`;
+    if (mobileTotal) mobileTotal.textContent = totalStr;
+
+    updateMobileBarVisibility();
+
+    if (keranjang.length === 0) {
+      listEl.innerHTML = '';
+      msgEl.classList.remove('hidden');
+      return;
+    }
+
+    msgEl.classList.add('hidden');
+    listEl.innerHTML = keranjang.map((item, index) => {
+      const subtotal = item.harga * item.qty;
+      const encodedName = encodeURIComponent(item.produk);
+      return `
+        <div class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200/80 rounded-2xl px-3.5 py-2.5">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(item.produk)}</div>
+            <div class="text-[11px] text-slate-500">${item.qty} x ${formatRupiah(item.harga)}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-lg px-1 py-0.5">
+              <button type="button" onclick="ubahQtyProduk(decodeURIComponent('${encodedName}'), -1)" class="w-5 h-5 text-xs font-bold text-slate-600 hover:text-slate-900">−</button>
+              <span class="text-xs font-bold px-1">${item.qty}</span>
+              <button type="button" onclick="ubahQtyProduk(decodeURIComponent('${encodedName}'), 1)" class="w-5 h-5 text-xs font-bold text-blue-600 hover:text-blue-800">+</button>
+            </div>
+            <span class="text-xs font-extrabold text-slate-800 min-w-[68px] text-right">${formatRupiah(subtotal)}</span>
+            <button type="button" onclick="hapusDariKeranjang(${index})" class="text-slate-400 hover:text-red-500 p-1" title="Hapus">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // =======================================================================
+  // FILE UPLOAD PREVIEW
+  // =======================================================================
+  window.previewSelectedFile = function (input) {
+    const file = input && input.files && input.files[0];
+    const label = $('uploadLabelText');
+    const sub = $('uploadSubText');
+    const thumb = $('filePreviewThumb');
+
+    if (!file) {
+      label.textContent = 'Pilih Gambar / PDF Bukti Transfer';
+      sub.textContent = 'Format: JPG, PNG, atau PDF';
+      thumb.classList.add('hidden');
+      thumb.src = '';
+      return;
+    }
+
+    label.textContent = file.name;
+    sub.textContent = (file.size / 1024).toFixed(0) + ' KB • Siap dikirim';
+
+    if (file.type && file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        thumb.src = ev.target.result;
+        thumb.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    } else {
+      thumb.classList.add('hidden');
+      thumb.src = '';
+    }
+  };
+
+  // =======================================================================
+  // SUBMIT PESANAN BARU
+  // =======================================================================
+  window.submitPesanan = function (e) {
+    e.preventDefault();
+
+    if (keranjang.length === 0) {
+      showModal('ERROR', 'Keranjang masih kosong. Silakan pilih minimal 1 paket layanan terlebih dahulu.');
+      const grid = $('productGrid');
+      if (grid && lenis) lenis.scrollTo(grid, { offset: -90 });
+      return;
+    }
+
+    const fileInput = $('file');
+    const file = fileInput.files[0];
+    if (!file) {
+      showModal('ERROR', 'Harap upload bukti transfer terlebih dahulu.');
+      return;
+    }
+
+    const btn = $('btnPesanan');
+    const originalHtml = btn.innerHTML;
+    btn.innerHTML = '<span class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span><span>Mengirim Pesanan...</span>';
+    btn.disabled = true;
+    btn.classList.add('opacity-75', 'cursor-not-allowed');
+
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+      callGAS('simpanPesanan', {
+        namaCustomer: $('nama').value,
+        emailCustomer: $('email').value,
+        waCustomer: $('wa').value,
+        items: keranjang.map((item) => ({ produk: item.produk, qty: item.qty })),
+        kodeReseller: $('reseller').value,
+        fileData: ev.target.result.split(',')[1],
+        fileType: file.type,
+        fileName: file.name
+      }).then((res) => {
+        showModal(res.status, res.message);
+        if (res.status === 'SUCCESS') {
+          $('formPesan').reset();
+          if (lockedRefCode) $('reseller').value = lockedRefCode;
+          keranjang = [];
+          renderKeranjang();
+          renderProductCards(false);
+          previewSelectedFile(null);
+        }
+      }).catch((err) => {
+        showModal('ERROR', 'Gagal menghubungi server. Cek koneksi internet Anda.');
+        console.error(err);
+      }).finally(() => {
+        btn.innerHTML = originalHtml;
+        btn.disabled = false;
+        btn.classList.remove('opacity-75', 'cursor-not-allowed');
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // =======================================================================
+  // KLAIM GARANSI
+  // =======================================================================
+  window.cariPesananSistem = function () {
+    const kunci = $('kunciCari').value;
+    if (!kunci) return;
+
+    const btn = $('btnCari');
+    const msg = $('msgCari');
+    btn.innerText = 'Mencari...';
+    btn.disabled = true;
+    msg.innerText = 'Mencari data pesanan...';
+    msg.className = 'text-xs font-bold text-center text-blue-600';
+
+    callGAS('cariPesananSelesai', kunci).then((res) => {
+      if (res.status === 'SUCCESS') {
+        statePesanan = res.data;
+        const sel = $('pilihPesanan');
+        sel.innerHTML = '<option value="">-- Pilih Transaksi yang Bermasalah --</option>';
+        statePesanan.forEach((p, index) => {
+          sel.innerHTML += '<option value="' + index + '">' + escapeHtml(p.idPesanan) + ' - ' + escapeHtml(p.produk) + '</option>';
+        });
+        $('formKlaim').classList.remove('hidden');
+        msg.innerText = '';
+      } else {
+        $('formKlaim').classList.add('hidden');
+        msg.innerText = res.message;
+        msg.className = 'text-xs font-bold text-center text-red-500';
+      }
+    }).catch((err) => {
+      msg.innerText = 'Gagal menghubungi server.';
+      msg.className = 'text-xs font-bold text-center text-red-500';
+      console.error(err);
+    }).finally(() => {
+      btn.innerText = 'Cari';
+      btn.disabled = false;
+    });
+  };
+
+  window.submitKlaim = function (e) {
+    e.preventDefault();
+    const idx = $('pilihPesanan').value;
+    if (idx === '') return;
+
+    const dataTerpilih = statePesanan[idx];
+    const btn = $('btnKlaim');
+    btn.innerText = 'Mengirim Laporan...';
+    btn.disabled = true;
+
+    callGAS('ajukanKlaimGaransi', {
+      idPesanan: dataTerpilih.idPesanan,
+      namaCustomer: dataTerpilih.namaCustomer,
+      kodeReseller: dataTerpilih.kodeReseller,
+      keluhan: $('keluhan').value
+    }).then((res) => {
+      showModal(res.status, res.message);
+      if (res.status === 'SUCCESS') {
+        $('formKlaim').reset();
+        $('formKlaim').classList.add('hidden');
+        $('kunciCari').value = '';
+      }
+    }).catch((err) => {
+      showModal('ERROR', 'Gagal menghubungi server. Cek koneksi internet Anda.');
+      console.error(err);
+    }).finally(() => {
+      btn.innerText = 'Kirim Laporan Kendala';
+      btn.disabled = false;
+    });
+  };
+
+  // =======================================================================
+  // BOOTSTRAP & LOAD PRODUK
+  // =======================================================================
+  function loadCatalogFromGAS() {
+    const grid = $('productGrid');
+    callGAS('getDaftarProduk', {}).then((produkList) => {
+      daftarProduk = Array.isArray(produkList) ? produkList : [];
+      renderProductCards(true);
+    }).catch((err) => {
+      console.error(err);
+      if (grid) {
+        grid.innerHTML = `
+          <div class="sm:col-span-2 bg-white rounded-2xl border border-red-200 p-6 text-center space-y-3">
+            <div class="text-sm font-bold text-red-600">Gagal memuat daftar layanan</div>
+            <p class="text-xs text-slate-500">Periksa koneksi internet Anda lalu coba muat ulang.</p>
+            <button type="button" onclick="window.location.reload()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Muat Ulang Halaman</button>
+          </div>
+        `;
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initMotion();
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const resellerCode = urlParams.get('ref') || '';
+    const resellerInput = $('reseller');
+
+    if (resellerCode && resellerInput) {
+      lockedRefCode = resellerCode;
+      resellerInput.value = resellerCode;
+      resellerInput.readOnly = true;
+      resellerInput.classList.add('bg-slate-100', 'cursor-not-allowed', 'text-slate-500');
+
+      const refBadge = $('heroRefBadge');
+      if (refBadge) {
+        refBadge.textContent = 'Partner Resmi: ' + resellerCode;
+        refBadge.classList.remove('hidden');
+      }
+    }
+
+    loadCatalogFromGAS();
+  });
+})();
