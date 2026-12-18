@@ -262,7 +262,7 @@
       const meta = getProductMeta(p.nama);
       const encodedName = encodeURIComponent(p.nama);
       const catalogNo = String(idx + 1).padStart(2, '0');
-      const terjual = Number(p.terjual || 0);
+      const terjual = 500 + Number(p.terjual || 0);
 
       return `
         <article class="product-card bg-white rounded-xl border ${isSelected ? 'border-[#111110] ring-1 ring-[#111110]' : 'border-[#E6E4DD] hover:border-[#111110]'} p-5 flex flex-col justify-between gap-5 transition-colors">
