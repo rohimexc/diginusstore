@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Portal E-Book CPNS — Diginus Store</title>
+  <link rel="icon" type="image/x-icon" href="logo diginus store.png">
+  <link rel="apple-touch-icon" href="logo diginus store.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Hide page content when printing */
+    @media print {
+      body * {
+        display: none !important;
+      }
+      body::after {
+        content: "Dokumen ini dilindungi oleh Diginus Store dan tidak dapat dicetak.";
+        display: block;
+        padding: 48px;
+        font-family: sans-serif;
+        font-size: 16px;
+        text-align: center;
+      }
+    }
+
+    /* Custom subtle scrollbars */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.7);
+    }
+
+    /* Watermark pattern inside preview */
+    .watermark-grid {
+      background-image: repeating-linear-gradient(
+        -28deg,
+        transparent,
+        transparent 140px,
+        rgba(37, 99, 235, 0.03) 140px,
+        rgba(37, 99, 235, 0.03) 141px
+      );
+    }
+
+    .safe-bottom {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-[100dvh] transition-colors duration-200">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] pointer-events-none opacity-0 translate-y-3 transition-all duration-200 px-4 w-full max-w-md">
+    <div id="toastInner" class="bg-slate-900 dark:bg-slate-800 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-2xl shadow-xl border border-slate-700/60 flex items-center gap-2.5 justify-center text-center"></div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: LOGIN GATE (USER EMAIL & ADMIN TRIGGER)           -->
+  <!-- ========================================================= -->
+  <main id="loginView" class="min-h-[100dvh] flex flex-col justify-center items-center p-4 sm:p-6 relative overflow-hidden">
+    <!-- Subtle decorative backdrop -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden">
+      <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-blue-500/10 blur-3xl"></div>
+      <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-indigo-500/10 blur-3xl"></div>
+    </div>
+
+    <div class="w-full max-w-md relative z-10 space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-xl shadow-slate-200/70 dark:shadow-none border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8">
+        <!-- Header Brand -->
+        <div class="text-center mb-6">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 mb-4 shadow-sm">
+            <img src="logo diginus store.png" alt="Diginus Store" class="w-11 h-11 object-contain">
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800 mb-3">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            Akses Materi Terproteksi
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            Portal E-Book CPNS
+          </h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+            Masukkan email yang telah didaftarkan Admin untuk membuka koleksi modul &amp; soal CPNS dalam mode pratinjau.
+          </p>
+        </div>
+
+        <!-- Quick Feature Pills -->
+        <div class="grid grid-cols-3 gap-2 mb-6 text-center">
+          <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-2.5 border border-slate-200/60 dark:border-slate-700/60">
+            <div class="text-sm font-extrabold text-slate-900 dark:text-white">6</div>
+            <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Folder Modul</div>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-2.5 border border-slate-200/60 dark:border-slate-700/60">
+            <div class="text-sm font-extrabold text-slate-900 dark:text-white">116</div>
+            <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">E-Book PDF</div>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-2.5 border border-slate-200/60 dark:border-slate-700/60">
+            <div class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">Preview</div>
+            <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Anti-Share</div>
+          </div>
+        </div>
+
+        <!-- User Email Form -->
+        <form id="userLoginForm" onsubmit="handleUserLogin(event)" class="space-y-3.5">
+          <div>
+            <label for="userEmailInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+              Email Terdaftar
+            </label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"></path>
+                </svg>
+              </span>
+              <input
+                type="email"
+                id="userEmailInput"
+                inputmode="email"
+                autocomplete="email"
+                required
+                placeholder="contoh: namaanda@gmail.com"
+                class="w-full pl-10 pr-4 py-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+              >
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            id="btnUserLogin"
+            class="w-full bg-slate-900 hover:bg-black dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-lg shadow-slate-300/60 dark:shadow-blue-950/40 transition-all active:scale-[0.99] flex items-center justify-center gap-2"
+          >
+            <span>Buka Koleksi Materi</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+            </svg>
+          </button>
+
+          <div id="userLoginMsg" class="hidden text-xs font-semibold rounded-xl p-3 text-center"></div>
+        </form>
+
+        <!-- Footer Controls -->
+        <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+          <button type="button" onclick="toggleTheme()" class="inline-flex items-center gap-1.5 hover:text-slate-800 dark:hover:text-slate-200 font-medium transition-colors">
+            <span class="theme-label">Mode Gelap</span>
+          </button>
+          <button type="button" onclick="openAdminGate()" class="inline-flex items-center gap-1 font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+            </svg>
+            <span>Panel Admin</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 px-4">
+        Materi hanya tersedia dalam mode pratinjau online dan dilindungi untuk penggunaan pribadi pembeli Diginus Store.
+      </p>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- ADMIN KEY MODAL                                           -->
+  <!-- ========================================================= -->
+  <div id="adminKeyModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Login Admin CPNS</h2>
+        <button type="button" onclick="closeAdminGate()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+        Masukkan Kunci Admin Diginus Store untuk menambah, mengaktifkan, atau mencabut akses email pembeli.
+      </p>
+      <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+        <input
+          type="password"
+          id="adminKeyInput"
+          required
+          placeholder="Masukkan Kunci Admin..."
+          class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none"
+        >
+        <button type="submit" id="btnAdminLogin" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm py-3 rounded-xl transition-all">
+          Masuk Panel Admin
+        </button>
+        <p id="adminLoginMsg" class="hidden text-xs font-semibold text-red-500 text-center"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: ADMIN CONSOLE                                     -->
+  <!-- ========================================================= -->
+  <section id="adminView" class="hidden min-h-[100dvh] flex flex-col">
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <img src="logo diginus store.png" alt="Diginus" class="w-9 h-9 object-contain shrink-0">
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white truncate">Admin Akses CPNS</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Kelola whitelist email pembeli secara real-time</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="enterPortalAsAdmin()" class="px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors">
+            Lihat Preview
+          </button>
+          <button type="button" onclick="toggleTheme()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" title="Ganti Tema">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+            </svg>
+          </button>
+          <button type="button" onclick="logoutAll()" class="px-3 py-2 rounded-xl bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 text-xs font-bold hover:bg-red-100 transition-colors">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Email</div>
+          <div id="statTotal" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">0</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Status Aktif</div>
+          <div id="statAktif" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Nonaktif</div>
+          <div id="statNonaktif" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">0</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Login</div>
+          <div id="statAkses" class="text-2xl font-extrabold text-blue-600 dark:text-blue-400 mt-1">0</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Add Email Form -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white mb-1">Tambah Akses Email</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+              Bisa tambah 1 email atau tempel banyak email sekaligus (pisahkan dengan baris baru, koma, atau spasi).
+            </p>
+            <form onsubmit="handleAdminAddEmails(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Email Pembeli *</label>
+                <textarea
+                  id="adminNewEmails"
+                  rows="3"
+                  required
+                  placeholder="pembeli1@gmail.com&#10;pembeli2@gmail.com"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none resize-y"
+                ></textarea>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Nama (Opsional)</label>
+                  <input type="text" id="adminNewNama" placeholder="Nama pembeli" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Catatan (Opsional)</label>
+                  <input type="text" id="adminNewCatatan" placeholder="Misal: Order #1024" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+              </div>
+              <button type="submit" id="btnAdminAdd" class="w-full bg-slate-900 hover:bg-black dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-bold text-sm py-3 rounded-xl transition-all">
+                + Daftarkan Email Sekarang
+              </button>
+              <div id="adminAddMsg" class="hidden text-xs font-semibold rounded-xl p-2.5 text-center"></div>
+            </form>
+          </div>
+
+          <!-- Drive Security Reminder Card -->
+          <div class="bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900 rounded-2xl p-5 space-y-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-900 dark:text-blue-300">Tips Proteksi Maksimal Google Drive</h3>
+            <p class="text-xs text-blue-800/90 dark:text-blue-200/80 leading-relaxed">
+              Agar tombol download terkunci hingga ke server Google Drive: pastikan folder <b>CPNS</b> berstatus <b>Anyone with the link (Viewer)</b>, lalu buka tiap subfolder &rarr; tekan <b>Ctrl+A</b> untuk pilih semua file PDF &rarr; <b>Share</b> &rarr; ikon gir <b>Settings</b> &rarr; <b>hapus centang</b> pada <i>"Viewers and commenters can see the option to download, print, and copy"</i>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Registered Email List -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col">
+          <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Daftar Email Terdaftar</h2>
+            <div class="flex items-center gap-2">
+              <input
+                type="search"
+                id="adminSearchEmail"
+                oninput="renderAdminEmailList()"
+                placeholder="Cari email / nama..."
+                class="w-full sm:w-56 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:ring-2 focus:ring-blue-500"
+              >
+              <button type="button" onclick="refreshAdminList()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold shrink-0">
+                Refresh
+              </button>
+            </div>
+          </div>
+
+          <div id="adminEmailContainer" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-[540px] overflow-y-auto custom-scroll">
+            <div class="p-8 text-center text-sm text-slate-400">Memuat daftar email...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 3: PORTAL EXPLORER & PROTECTED PDF PREVIEW           -->
+  <!-- ========================================================= -->
+  <section id="portalView" class="hidden min-h-[100dvh] flex flex-col">
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+      <div class="px-3 sm:px-5 h-16 flex items-center justify-between gap-2 sm:gap-4">
+        <!-- Left: Brand & Mobile Sidebar Toggle -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="logo diginus store.png" alt="Diginus Store" class="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0">
+          <div class="min-w-0">
+            <div class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate leading-tight">CPNS Library</div>
+            <div id="portalUserBadge" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate max-w-[150px] sm:max-w-[240px]"></div>
+          </div>
+        </div>
+
+        <!-- Center: Search (Desktop) -->
+        <div class="hidden md:flex flex-1 max-w-md relative">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+          </span>
+          <input
+            type="search"
+            id="desktopSearchInput"
+            oninput="onSearchInput(this.value)"
+            placeholder="Cari dari 116 E-Book CPNS... (Ctrl+K)"
+            class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-blue-500 focus:bg-white dark:focus:bg-slate-800 text-xs sm:text-sm outline-none transition-all"
+          >
+        </div>
+
+        <!-- Right: Actions -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="btnBackAdmin" type="button" onclick="switchToAdminView()" class="hidden px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
+            Panel Admin
+          </button>
+          <button type="button" onclick="toggleTheme()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" title="Mode Terang / Gelap">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+            </svg>
+          </button>
+          <button type="button" onclick="logoutAll()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/50 dark:hover:text-red-400 text-xs font-bold transition-colors">
+            Keluar
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Search & Filter Strip -->
+      <div class="md:hidden px-3 pb-3 space-y-2">
+        <div class="relative">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+          </span>
+          <input
+            type="search"
+            id="mobileSearchInput"
+            oninput="onSearchInput(this.value)"
+            placeholder="Cari judul E-Book atau materi..."
+            class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium outline-none focus:ring-2 focus:ring-blue-500"
+          >
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace Body -->
+    <div class="flex-1 flex flex-col lg:flex-row lg:h-[calc(100dvh-64px)] lg:overflow-hidden">
+      <!-- DESKTOP LEFT SIDEBAR (Folders & Files) -->
+      <aside id="desktopSidebar" class="hidden lg:flex flex-col w-80 xl:w-96 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0 h-full overflow-hidden">
+        <!-- Filter Tabs -->
+        <div class="p-3 border-b border-slate-100 dark:border-slate-800 flex gap-1 overflow-x-auto">
+          <button type="button" onclick="setFilterMode('all')" data-filter="all" class="filter-chip px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">Semua</button>
+          <button type="button" onclick="setFilterMode('unread')" data-filter="unread" class="filter-chip px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">Belum Dibaca</button>
+          <button type="button" onclick="setFilterMode('read')" data-filter="read" class="filter-chip px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">Selesai</button>
+          <button type="button" onclick="setFilterMode('fav')" data-filter="fav" class="filter-chip px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">Favorit</button>
+        </div>
+
+        <!-- Folder Tree List -->
+        <div id="sidebarTree" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-2"></div>
+      </aside>
+
+      <!-- MAIN STAGE (Desktop Overview / Desktop Reader / Mobile Explorer) -->
+      <main id="mainStage" class="flex-1 flex flex-col min-w-0 bg-slate-50 dark:bg-slate-950 lg:h-full lg:overflow-hidden">
+        <!-- Mobile Filter Bar -->
+        <div class="lg:hidden px-3 pt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" onclick="setFilterMode('all')" data-filter="all" class="filter-chip px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap">Semua</button>
+          <button type="button" onclick="setFilterMode('unread')" data-filter="unread" class="filter-chip px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap">Belum Dibaca</button>
+          <button type="button" onclick="setFilterMode('read')" data-filter="read" class="filter-chip px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap">Selesai</button>
+          <button type="button" onclick="setFilterMode('fav')" data-filter="fav" class="filter-chip px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap">Favorit</button>
+        </div>
+
+        <!-- OVERVIEW / MOBILE EXPLORER VIEW -->
+        <div id="explorerContainer" class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-6 space-y-6">
+          <!-- Progress Banner -->
+          <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white rounded-3xl p-5 sm:p-6 shadow-lg relative overflow-hidden">
+            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-blue-300 mb-1">Folder Utama CPNS</span>
+                <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Pusat Belajar CPNS Terpadu</h2>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">Pilih folder modul di bawah untuk membaca pratinjau PDF secara langsung.</p>
+              </div>
+              <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-4 py-3 shrink-0 min-w-[170px]">
+                <div class="flex items-center justify-between text-xs font-semibold text-slate-200 mb-1.5">
+                  <span>Progres Baca</span>
+                  <span id="progressText" class="font-extrabold text-white">0 / 116</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-white/20 overflow-hidden">
+                  <div id="progressBar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recently Read Strip -->
+          <div id="recentSection" class="hidden space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Terakhir Dibuka</h3>
+            <div id="recentList" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
+          </div>
+
+          <!-- Mobile Active Folder Breadcrumb / Desktop Grid or Search Results -->
+          <div id="explorerDynamicContent" class="space-y-4"></div>
+        </div>
+
+        <!-- PROTECTED PREVIEW READER STAGE (Desktop embedded / Mobile fullscreen overlay) -->
+        <div id="readerContainer" class="hidden fixed inset-0 z-40 lg:static lg:z-auto lg:flex-1 flex flex-col bg-white dark:bg-slate-900 h-[100dvh] lg:h-full">
+          <!-- Reader Toolbar -->
+          <div class="px-3 sm:px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <button type="button" onclick="closeReader()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 shrink-0" title="Kembali ke Daftar">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                </svg>
+              </button>
+              <button type="button" onclick="toggleDesktopSidebar()" class="hidden lg:inline-flex p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0" title="Tampilkan/Sembunyikan Sidebar">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h16"></path>
+                </svg>
+              </button>
+              <div class="min-w-0">
+                <div id="readerFolderLabel" class="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 truncate"></div>
+                <h3 id="readerTitle" class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate"></h3>
+              </div>
+            </div>
+
+            <!-- Reader Controls -->
+            <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+              <button type="button" id="btnPrevFile" onclick="navigateFile(-1)" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35" title="Dokumen Sebelumnya">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                </svg>
+              </button>
+              <button type="button" id="btnNextFile" onclick="navigateFile(1)" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35" title="Dokumen Berikutnya">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+              </button>
+              <button type="button" id="btnToggleRead" onclick="toggleCurrentRead()" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 hidden sm:inline-flex items-center gap-1" title="Tandai Sudah Dibaca">
+                <span id="readBtnText">Selesai</span>
+              </button>
+              <button type="button" id="btnToggleFav" onclick="toggleCurrentFav()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800" title="Favorit">
+                <svg id="favIcon" class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path>
+                </svg>
+              </button>
+              <button type="button" onclick="reloadPreview()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800" title="Muat Ulang Pratinjau">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Protected Iframe Stage -->
+          <div id="previewStage" class="relative flex-1 bg-slate-200 dark:bg-slate-950 overflow-hidden">
+            <!-- Loading Overlay -->
+            <div id="iframeLoader" class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-900 text-center p-6">
+              <div class="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-3"></div>
+              <p class="text-sm font-bold text-slate-700 dark:text-slate-200">Memuat Pratinjau Aman...</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Dokumen ditampilkan dalam mode baca terproteksi.</p>
+            </div>
+
+            <!-- Google Drive Preview Iframe -->
+            <iframe
+              id="pdfFrame"
+              title="Pratinjau Dokumen CPNS"
+              class="w-full h-full border-0 bg-white"
+              allow="autoplay"
+              referrerpolicy="no-referrer"
+            ></iframe>
+
+            <!-- Top-Right Protective Shield (blocks Drive pop-out button) -->
+            <div
+              onclick="showToast('Mode pratinjau terproteksi — dokumen tidak dapat diunduh atau dibuka di tab eksternal.')"
+              class="absolute top-0 right-0 z-20 w-16 h-16 bg-slate-900/85 backdrop-blur-sm flex flex-col items-center justify-center text-white cursor-not-allowed rounded-bl-2xl border-l border-b border-white/10 shadow-md"
+              title="Pratinjau Terproteksi Diginus Store"
+            >
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+              </svg>
+              <span class="text-[8px] font-bold tracking-wider uppercase mt-0.5 text-slate-200">Locked</span>
+            </div>
+
+            <!-- Dynamic Watermark Overlay (Non-blocking) -->
+            <div id="watermarkOverlay" class="watermark-grid pointer-events-none absolute inset-0 z-20 overflow-hidden flex flex-wrap items-center justify-around gap-12 p-8 opacity-45"></div>
+          </div>
+
+          <!-- Mobile Bottom Quick Action Bar -->
+          <div class="sm:hidden px-3 py-2 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between safe-bottom shrink-0">
+            <button type="button" onclick="toggleCurrentRead()" id="mobileReadBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+              Tandai Selesai
+            </button>
+            <span class="text-[11px] font-semibold text-slate-400 flex items-center gap-1">
+              <svg class="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+              </svg>
+              Preview Only
+            </span>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <script src="cpns-app.js"></script>
+</body>
+</html>
