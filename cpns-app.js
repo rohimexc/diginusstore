@@ -845,15 +845,15 @@
       : 'hover:bg-slate-50 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200';
 
     return `
-      <button type="button" onclick="openFile('${file.id}')" class="${compact ? '' : 'anim-card '}w-full text-left ${compact ? 'px-3 py-2.5' : 'px-4 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm'} flex items-center gap-2.5 transition-all ${activeCls}">
-        <span class="w-7 h-7 rounded-lg ${isRead ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400' : 'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400'} flex items-center justify-center shrink-0 text-[9px] font-extrabold">
+      <button type="button" onclick="openFile('${file.id}')" class="${compact ? '' : 'anim-card '}w-full text-left ${compact ? 'px-3 py-2.5' : 'px-4 py-3.5 rounded-xl bg-white dark:bg-slate-900 border border-[#E6E4DD] dark:border-slate-800 hover:border-[#111110] dark:hover:border-slate-600'} flex items-center gap-3 transition-colors ${activeCls}">
+        <span class="w-7 h-7 rounded-md ${isRead ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-900' : 'bg-[#FAF9F6] dark:bg-slate-800 text-[#111110] dark:text-slate-300 border border-[#E6E4DD] dark:border-slate-700'} flex items-center justify-center shrink-0 font-mono text-[9px] font-semibold">
           ${isRead ? '✓' : 'PDF'}
         </span>
         <div class="min-w-0 flex-1">
           <div class="text-xs font-semibold leading-snug line-clamp-2">${escapeHtml(cleanTitle(file.nama))}</div>
-          ${!compact ? `<div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(file.folderName)}</div>` : ''}
+          ${!compact ? `<div class="font-mono text-[10px] text-[#6B6A65] dark:text-slate-400 mt-0.5">${escapeHtml(file.folderName)}</div>` : ''}
         </div>
-        ${isFav ? `<span class="text-amber-400 text-xs shrink-0">★</span>` : ''}
+        ${isFav ? `<span class="text-amber-500 text-xs shrink-0">★</span>` : ''}
       </button>
     `;
   }
@@ -913,33 +913,32 @@
     const folders = state.catalog.isi || [];
     container.innerHTML = `
       <div class="flex items-center justify-between">
-        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Koleksi Folder Modul (6)</h3>
+        <h3 class="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#6B6A65] dark:text-slate-400">Koleksi Folder Modul (06)</h3>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
-        ${folders.map((folder) => {
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        ${folders.map((folder, idx) => {
           const files = state.flatFiles.filter((f) => f.folderId === folder.id);
           const done = files.filter((f) => state.readMap[f.id]).length;
           const pct = files.length ? Math.round((done / files.length) * 100) : 0;
+          const num = String(idx + 1).padStart(2, '0');
 
           return `
-            <button type="button" onclick="selectFolder('${folder.id}')" class="anim-card text-left bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-blue-500 dark:hover:border-blue-500 hover:shadow-md transition-all group">
-              <div class="flex items-start justify-between gap-3 mb-4">
-                <div class="w-11 h-11 rounded-2xl bg-amber-50 dark:bg-amber-950/50 text-amber-500 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                  <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg>
-                </div>
-                <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+            <button type="button" onclick="selectFolder('${folder.id}')" class="anim-card text-left bg-white dark:bg-slate-900 p-5 rounded-xl border border-[#E6E4DD] dark:border-slate-800 hover:border-[#111110] dark:hover:border-blue-500 transition-colors group">
+              <div class="flex items-center justify-between gap-3 pb-3 border-b border-[#F1EFE9] dark:border-slate-800 mb-3.5">
+                <span class="font-mono text-[11px] text-[#6B6A65] dark:text-slate-400">${num} · MODUL</span>
+                <span class="font-mono text-[11px] font-semibold text-[#111110] dark:text-slate-300">
                   ${files.length} PDF
                 </span>
               </div>
-              <h4 class="text-base font-extrabold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+              <h4 class="text-base font-bold text-[#111110] dark:text-white group-hover:text-[#1D4ED8] dark:group-hover:text-blue-400 transition-colors">
                 ${escapeHtml(folder.nama)}
               </h4>
-              <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
-                <span>${done} dari ${files.length} selesai</span>
+              <div class="mt-4 flex items-center justify-between font-mono text-[11px] text-[#6B6A65] dark:text-slate-400 mb-1.5">
+                <span>${done}/${files.length} selesai</span>
                 <span>${pct}%</span>
               </div>
-              <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                <div class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              <div class="w-full h-1 rounded-full bg-[#EFECE4] dark:bg-slate-800 overflow-hidden">
+                <div class="h-full bg-[#111110] dark:bg-blue-500 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
               </div>
             </button>
           `;
