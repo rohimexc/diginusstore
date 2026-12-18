@@ -452,10 +452,85 @@
     }
   };
 
+  function readFileAsBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => resolve({
+        base64: ev.target.result.split(',')[1],
+        type: file.type || 'application/octet-stream',
+        name: file.name || 'bukti'
+      });
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function prepareProofFile(file) {
+    const isCompressibleImage = file && /^image\/(jpeg|jpg|png|webp)$/i.test(file.type);
+    if (!isCompressibleImage || file.size <= 250 * 1024) {
+      return readFileAsBase64(file);
+    }
+
+    return new Promise((resolve) => {
+      const img = new Image();
+      const objUrl = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(objUrl);
+        try {
+          const maxDim = 1280;
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          const compressedBase64 = dataUrl.split(',')[1];
+          const outName = (file.name || 'bukti').replace(/\.[^.]+$/, '') + '.jpg';
+          resolve({ base64: compressedBase64, type: 'image/jpeg', name: outName });
+        } catch (_) {
+          readFileAsBase64(file).then(resolve);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        readFileAsBase64(file).then(resolve);
+      };
+      img.src = objUrl;
+    });
+  }
+
+  function triggerBackgroundOrderNotif(idPesanan) {
+    if (!idPesanan) return;
+    try {
+      fetch(GAS_URL, {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'prosesNotifOrder',
+          payload: { idPesanan: idPesanan }
+        })
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
   // =======================================================================
   // SUBMIT PESANAN BARU
   // =======================================================================
-  window.submitPesanan = function (e) {
+  window.submitPesanan = async function (e) {
     e.preventDefault();
 
     if (keranjang.length === 0) {
@@ -478,37 +553,39 @@
     btn.disabled = true;
     btn.classList.add('opacity-75', 'cursor-not-allowed');
 
-    const reader = new FileReader();
-    reader.onload = function (ev) {
-      callGAS('simpanPesanan', {
+    try {
+      const prepared = await prepareProofFile(file);
+      const res = await callGAS('simpanPesanan', {
         namaCustomer: $('nama').value,
         emailCustomer: $('email').value,
         waCustomer: $('wa').value,
         items: keranjang.map((item) => ({ produk: item.produk, qty: item.qty })),
         kodeReseller: $('reseller').value,
-        fileData: ev.target.result.split(',')[1],
-        fileType: file.type,
-        fileName: file.name
-      }).then((res) => {
-        showModal(res.status, res.message);
-        if (res.status === 'SUCCESS') {
-          $('formPesan').reset();
-          if (lockedRefCode) $('reseller').value = lockedRefCode;
-          keranjang = [];
-          renderKeranjang();
-          renderProductCards(false);
-          previewSelectedFile(null);
-        }
-      }).catch((err) => {
-        showModal('ERROR', 'Gagal menghubungi server. Cek koneksi internet Anda.');
-        console.error(err);
-      }).finally(() => {
-        btn.innerHTML = originalHtml;
-        btn.disabled = false;
-        btn.classList.remove('opacity-75', 'cursor-not-allowed');
+        fileData: prepared.base64,
+        fileType: prepared.type,
+        fileName: prepared.name
       });
-    };
-    reader.readAsDataURL(file);
+
+      showModal(res.status, res.message);
+      if (res.status === 'SUCCESS') {
+        if (res.idPesanan) {
+          triggerBackgroundOrderNotif(res.idPesanan);
+        }
+        $('formPesan').reset();
+        if (lockedRefCode) $('reseller').value = lockedRefCode;
+        keranjang = [];
+        renderKeranjang();
+        renderProductCards(false);
+        previewSelectedFile(null);
+      }
+    } catch (err) {
+      showModal('ERROR', 'Gagal menghubungi server. Cek koneksi internet Anda.');
+      console.error(err);
+    } finally {
+      btn.innerHTML = originalHtml;
+      btn.disabled = false;
+      btn.classList.remove('opacity-75', 'cursor-not-allowed');
+    }
   };
 
   // =======================================================================
