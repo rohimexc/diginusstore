@@ -1,69 +1,132 @@
 <!DOCTYPE html>
-<!--
-  VERSI BARU: admin_invoice_settings.html
-  Dipakai untuk hosting statis di Vercel (diginusstore.vercel.app), bukan lewat
-  Apps Script HtmlService — jadi pakai fetch() ke Web App, bukan google.script.run.
-
-  WAJIB: isi WEBAPP_URL di bawah dengan URL deploy Web App Apps Script kamu,
-  contoh: https://script.google.com/macros/s/AKfycb.../exec
--->
-<html>
+<html lang="id">
 <head>
   <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Pengaturan Invoice &amp; Kuitansi — Diginus Store</title>
+  <link rel="icon" type="image/x-icon" href="logo diginus store.png">
+  <link rel="apple-touch-icon" href="logo diginus store.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #F0F7FC;
+      color: #142B50;
+      -webkit-font-smoothing: antialiased;
+    }
+  </style>
 </head>
-<body class="bg-gray-50 min-h-screen font-sans p-4 md:p-8">
-  <div class="max-w-2xl mx-auto bg-white p-8 rounded-3xl shadow-xl border border-gray-100 space-y-6">
-    <h2 class="text-2xl font-extrabold text-gray-900">Pengaturan Invoice</h2>
+<body class="bg-[#F0F7FC] text-[#142B50] min-h-[100dvh] flex flex-col">
 
-    <div>
-      <label class="text-xs font-bold text-gray-600">Kunci Admin</label>
-      <input type="password" id="kunciAdmin" placeholder="Kunci Admin" class="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl text-sm mt-1">
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 bg-[#142B50] text-white border-b border-white/10 shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-white flex items-center justify-center shrink-0">
+          <img src="logo diginus store.png" alt="Diginus" class="w-6 h-6 object-contain">
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold text-white truncate">Pengaturan Invoice &amp; Kuitansi</h1>
+          <p class="text-[11px] text-[#CFE3F3] truncate">Konfigurasi dokumen resmi Diginus Store</p>
+        </div>
+      </div>
+      <a href="dashboard.html" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-[#CFE3F3] hover:text-white text-xs font-bold shrink-0 transition-colors">
+        &larr; Dashboard
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- CARD 1: KUNCI ADMIN & PENGATURAN -->
+    <div class="bg-white p-5 sm:p-7 rounded-2xl shadow-sm border border-[#CFE3F3] space-y-5">
+      <div class="border-b border-[#E4EFF8] pb-4">
+        <span class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#0A829E]">01 — Identitas Dokumen</span>
+        <h2 class="text-lg font-extrabold text-[#142B50] mt-0.5">Pengaturan Invoice</h2>
+      </div>
+
+      <div>
+        <label for="kunciAdmin" class="block text-xs font-bold text-[#142B50] mb-1">Kunci Admin</label>
+        <input type="password" id="kunciAdmin" placeholder="Masukkan Kunci Admin..." class="w-full border border-[#CFE3F3] bg-[#F0F7FC] px-3.5 py-3 rounded-xl text-sm focus:bg-white focus:border-[#1454E9] outline-none transition-colors">
+      </div>
+
+      <div class="grid grid-cols-1 gap-3.5" id="formFields"></div>
+
+      <button type="button" onclick="simpanPengaturan()" id="btnSimpan" class="w-full bg-[#0A829E] hover:bg-[#1454E9] text-white py-3.5 px-4 rounded-xl font-bold text-sm transition-colors">
+        Simpan Pengaturan
+      </button>
+      <p id="msgSimpan" class="text-xs font-bold text-center"></p>
     </div>
 
-    <div class="grid grid-cols-1 gap-4" id="formFields"></div>
+    <!-- CARD 2: UPLOAD ASET -->
+    <div class="bg-white p-5 sm:p-7 rounded-2xl shadow-sm border border-[#CFE3F3] space-y-4">
+      <div class="border-b border-[#E4EFF8] pb-3">
+        <span class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#0A829E]">02 — Branding Dokumen</span>
+        <h3 class="text-base font-extrabold text-[#142B50] mt-0.5">Upload Aset (Logo / TTD / Cap)</h3>
+      </div>
 
-    <button onclick="simpanPengaturan()" id="btnSimpan" class="w-full bg-gray-900 hover:bg-black text-white p-3 rounded-xl font-bold">Simpan Pengaturan</button>
-    <p id="msgSimpan" class="text-xs font-bold text-center"></p>
-
-    <div class="border-t pt-6 space-y-3">
-      <h3 class="font-bold text-gray-800">Upload Aset (Logo / TTD / Cap)</h3>
-      <select id="jenisAset" class="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl text-sm">
+      <select id="jenisAset" class="w-full border border-[#CFE3F3] bg-[#F0F7FC] px-3.5 py-3 rounded-xl text-sm font-medium focus:bg-white focus:border-[#1454E9] outline-none">
         <option value="LOGO">Logo Header</option>
         <option value="TTD">Tanda Tangan</option>
         <option value="CAP">Cap / Stempel</option>
       </select>
-      <input type="file" id="fileAset" accept="image/*" class="w-full text-sm">
-      <button onclick="uploadAset()" id="btnUpload" class="w-full bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-xl font-bold">Upload</button>
+      <input type="file" id="fileAset" accept="image/*" class="w-full text-xs sm:text-sm text-[#142B50] file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#CFE3F3] file:text-[#142B50] hover:file:bg-[#b8d4eb] cursor-pointer">
+      <button type="button" onclick="uploadAset()" id="btnUpload" class="w-full bg-[#0A829E] hover:bg-[#1454E9] text-white py-3 px-4 rounded-xl font-bold text-sm transition-colors">
+        Upload Aset
+      </button>
       <p id="msgUpload" class="text-xs font-bold text-center"></p>
     </div>
 
-    <div class="border-t pt-6 space-y-3">
-      <h3 class="font-bold text-gray-800">Kirim Ulang Invoice</h3>
-      <input type="text" id="idPesananResend" placeholder="ID Pesanan (Contoh: ORD-XXXXXXXX)" class="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl text-sm">
-      <button onclick="kirimUlangInvoice()" id="btnResend" class="w-full bg-green-600 hover:bg-green-700 text-white p-3 rounded-xl font-bold">Kirim Ulang ke Email Customer</button>
-      <p id="msgResend" class="text-xs font-bold text-center"></p>
+    <!-- CARD 3: KIRIM ULANG INVOICE & KUITANSI -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-[#CFE3F3] space-y-3">
+        <h3 class="text-base font-extrabold text-[#142B50]">Kirim Ulang Invoice</h3>
+        <p class="text-xs text-[#142B50]/70">Kirim ulang Invoice PDF ke Email &amp; WhatsApp pembeli.</p>
+        <input type="text" id="idPesananResend" placeholder="ID Pesanan (ORD-XXXXXXXX)" class="w-full border border-[#CFE3F3] bg-[#F0F7FC] px-3.5 py-2.5 rounded-xl text-sm focus:bg-white focus:border-[#1454E9] outline-none">
+        <button type="button" onclick="kirimUlangInvoice()" id="btnResend" class="w-full bg-[#0A829E] hover:bg-[#1454E9] text-white py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm transition-colors">
+          Kirim Ulang Invoice
+        </button>
+        <p id="msgResend" class="text-xs font-bold text-center"></p>
+      </div>
+
+      <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-[#CFE3F3] space-y-3">
+        <h3 class="text-base font-extrabold text-[#142B50]">Kirim Kuitansi (Admin)</h3>
+        <p class="text-xs text-[#142B50]/70">Khusus pesanan berstatus <b>Selesai</b> (via Email &amp; WA).</p>
+        <input type="text" id="idPesananKuitansi" placeholder="ID Pesanan (ORD-XXXXXXXX)" class="w-full border border-[#CFE3F3] bg-[#F0F7FC] px-3.5 py-2.5 rounded-xl text-sm focus:bg-white focus:border-[#1454E9] outline-none">
+        <button type="button" onclick="kirimKuitansiAdmin()" id="btnKuitansi" class="w-full bg-[#FFBA49] hover:bg-[#f5ad38] text-[#142B50] py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm transition-colors">
+          Kirim Kuitansi
+        </button>
+        <p id="msgKuitansi" class="text-xs font-bold text-center"></p>
+      </div>
     </div>
-    <!-- TAMBAHKAN div ini di admin_invoice_settings.html, setelah bagian "Kirim Ulang Invoice" -->
-    <div class="border-t pt-6 space-y-3">
-      <h3 class="font-bold text-gray-800">Kirim Kuitansi (Admin)</h3>
-      <p class="text-xs text-gray-500">Hanya bisa dikirim jika status pesanan sudah "Selesai".</p>
-      <input type="text" id="idPesananKuitansi" placeholder="ID Pesanan (Contoh: ORD-XXXXXXXX)" class="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl text-sm">
-      <button onclick="kirimKuitansiAdmin()" id="btnKuitansi" class="w-full bg-amber-600 hover:bg-amber-700 text-white p-3 rounded-xl font-bold">Kirim Kuitansi ke Email Customer</button>
-      <p id="msgKuitansi" class="text-xs font-bold text-center"></p>
+
+  </main>
+
+  <footer class="bg-[#142B50] text-[#CFE3F3] border-t border-white/10 mt-auto">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between text-xs">
+      <span><b class="text-white">Diginus Store</b> · Invoice Settings</span>
+      <a href="index.html" class="text-[#FFBA49] font-semibold hover:underline">Toko Utama</a>
     </div>
-  </div>
+  </footer>
 
   <script>
-    // ==========================================
-    // GANTI dengan URL Web App Apps Script kamu
-    // Deploy > Manage deployments > salin URL yang berakhiran /exec
-    // ==========================================
     var WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwquRuvUVaQx6BEGkmKRo-gDmB55pWV7HWc4xVl83by5kn_h9JeYj1jvan0aQssjDmR/exec';
 
-    // Panggil doPost di Apps Script. Content-Type text/plain sengaja dipakai
-    // supaya browser TIDAK mengirim preflight OPTIONS (Apps Script Web App
-    // tidak menangani OPTIONS, jadi kalau pakai application/json akan CORS error).
     function callAPI(action, payload) {
       return fetch(WEBAPP_URL, {
         method: 'POST',
@@ -85,8 +148,8 @@
     document.addEventListener('DOMContentLoaded', function() {
       var container = document.getElementById('formFields');
       fieldList.forEach(function(f) {
-        container.innerHTML += '<div><label class="text-xs font-bold text-gray-600">' + f.label + '</label>' +
-          '<input type="text" id="field_' + f.key + '" class="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl text-sm mt-1"></div>';
+        container.innerHTML += '<div><label class="block text-xs font-bold text-[#142B50] mb-1">' + f.label + '</label>' +
+          '<input type="text" id="field_' + f.key + '" class="w-full border border-[#CFE3F3] bg-[#F0F7FC] px-3.5 py-2.5 rounded-xl text-sm focus:bg-white focus:border-[#1454E9] outline-none transition-colors"></div>';
       });
       muatPengaturan();
     });
@@ -112,11 +175,11 @@
       callAPI('adminSimpanPengaturanInvoice', { kunciAdmin: document.getElementById('kunciAdmin').value, pengaturan: pengaturan })
         .then(function(res) {
           document.getElementById('msgSimpan').innerText = res.message;
-          document.getElementById('msgSimpan').className = 'text-xs font-bold text-center ' + (res.status === 'SUCCESS' ? 'text-green-600' : 'text-red-500');
+          document.getElementById('msgSimpan').className = 'text-xs font-bold text-center ' + (res.status === 'SUCCESS' ? 'text-[#0A829E]' : 'text-red-600');
         })
         .catch(function(err) {
           document.getElementById('msgSimpan').innerText = 'Gagal terhubung ke server: ' + err;
-          document.getElementById('msgSimpan').className = 'text-xs font-bold text-center text-red-500';
+          document.getElementById('msgSimpan').className = 'text-xs font-bold text-center text-red-600';
         })
         .finally(function() {
           btn.innerText = 'Simpan Pengaturan'; btn.disabled = false;
@@ -138,12 +201,12 @@
           fileType: file.type, fileName: file.name, jenis: jenis
         }).then(function(res) {
           document.getElementById('msgUpload').innerText = res.message;
-          document.getElementById('msgUpload').className = 'text-xs font-bold text-center ' + (res.status === 'SUCCESS' ? 'text-green-600' : 'text-red-500');
+          document.getElementById('msgUpload').className = 'text-xs font-bold text-center ' + (res.status === 'SUCCESS' ? 'text-[#0A829E]' : 'text-red-600');
         }).catch(function(err) {
           document.getElementById('msgUpload').innerText = 'Gagal terhubung ke server: ' + err;
-          document.getElementById('msgUpload').className = 'text-xs font-bold text-center text-red-500';
+          document.getElementById('msgUpload').className = 'text-xs font-bold text-center text-red-600';
         }).finally(function() {
-          btn.innerText = 'Upload'; btn.disabled = false;
+          btn.innerText = 'Upload Aset'; btn.disabled = false;
         });
       };
       reader.readAsDataURL(file);
@@ -158,34 +221,34 @@
       callAPI('adminKirimUlangInvoice', { kunciAdmin: document.getElementById('kunciAdmin').value, idPesanan: id })
         .then(function(res) {
           document.getElementById('msgResend').innerText = res.message;
-          document.getElementById('msgResend').className = 'text-xs font-bold text-center ' + (res.status === 'SUCCESS' ? 'text-green-600' : 'text-red-500');
+          document.getElementById('msgResend').className = 'text-xs font-bold text-center ' + (res.status === 'SUCCESS' ? 'text-[#0A829E]' : 'text-red-600');
         })
         .catch(function(err) {
           document.getElementById('msgResend').innerText = 'Gagal terhubung ke server: ' + err;
-          document.getElementById('msgResend').className = 'text-xs font-bold text-center text-red-500';
+          document.getElementById('msgResend').className = 'text-xs font-bold text-center text-red-600';
         })
         .finally(function() {
-          btn.innerText = 'Kirim Ulang ke Email Customer'; btn.disabled = false;
+          btn.innerText = 'Kirim Ulang Invoice'; btn.disabled = false;
         });
     }
-    // TAMBAHKAN fungsi ini ke dalam <script> yang sudah ada di admin_invoice_settings.html
+
     function kirimKuitansiAdmin() {
       var id = document.getElementById('idPesananKuitansi').value;
       if (!id) return;
       var btn = document.getElementById('btnKuitansi');
       btn.innerText = 'Mengirim...'; btn.disabled = true;
-    
+
       callAPI('kirimKuitansi', { kunciAdmin: document.getElementById('kunciAdmin').value, idPesanan: id })
         .then(function(res) {
           document.getElementById('msgKuitansi').innerText = res.message;
-          document.getElementById('msgKuitansi').className = 'text-xs font-bold text-center ' + (res.status === 'SUCCESS' ? 'text-green-600' : 'text-red-500');
+          document.getElementById('msgKuitansi').className = 'text-xs font-bold text-center ' + (res.status === 'SUCCESS' ? 'text-[#0A829E]' : 'text-red-600');
         })
         .catch(function(err) {
           document.getElementById('msgKuitansi').innerText = 'Gagal terhubung ke server: ' + err;
-          document.getElementById('msgKuitansi').className = 'text-xs font-bold text-center text-red-500';
+          document.getElementById('msgKuitansi').className = 'text-xs font-bold text-center text-red-600';
         })
         .finally(function() {
-          btn.innerText = 'Kirim Kuitansi ke Email Customer'; btn.disabled = false;
+          btn.innerText = 'Kirim Kuitansi'; btn.disabled = false;
         });
     }
   </script>

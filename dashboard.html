@@ -2,144 +2,295 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal Kemitraan & Admin Diginus</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Portal Kemitraan &amp; Admin — Diginus Store</title>
+  <link rel="icon" type="image/x-icon" href="logo diginus store.png">
+  <link rel="apple-touch-icon" href="logo diginus store.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #F0F7FC;
+      color: #142B50;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
 </head>
-<body class="bg-gray-50 min-h-screen font-sans text-gray-800">
+<body class="bg-[#F0F7FC] text-[#142B50] min-h-[100dvh] flex flex-col selection:bg-[#1454E9] selection:text-white">
 
-  <div id="loginScreen" class="flex justify-center items-center min-h-screen p-4">
-    <div class="bg-white p-8 rounded-3xl shadow-xl w-full max-w-md border border-gray-100 text-center">
-      <div class="h-16 w-16 text-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
-        <img src="logo diginus store.png" alt="Logo Diginus Store" class="w-10 h-10 object-contain">
-      </div>
-      <h2 class="text-2xl font-extrabold text-gray-900 mb-2">Portal Sistem</h2>
-      <p class="text-sm text-gray-500 mb-8">Masuk menggunakan ID, Nomor WA, atau Kode Admin.</p>
-      
-      <form onsubmit="prosesLogin(event)" class="space-y-4">
-        <input type="text" id="kunciLogin" placeholder="ID Akun / WA..." required class="w-full border border-gray-200 bg-gray-50 p-4 rounded-xl focus:ring-2 focus:ring-blue-500 font-semibold text-center text-sm outline-none">
-        <button type="submit" id="btnLogin" class="w-full bg-gray-900 hover:bg-black text-white p-4 rounded-xl font-bold shadow-md">Masuk ke Sistem</button>
-      </form>
-      <p id="msgLogin" class="text-sm font-bold mt-4 text-red-500"></p>
-    </div>
-  </div>
-
-  <div id="dashboardScreen" class="hidden max-w-5xl mx-auto p-4 md:p-8 space-y-6">
-    <div class="flex justify-between items-center bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-      <div>
-        <h1 class="text-2xl font-extrabold text-gray-900">Halo, <span id="namaResellerText" class="text-blue-600"></span></h1>
-        <p class="text-sm text-gray-500">Kode: <span id="kodeResellerText" class="font-bold"></span></p>
-      </div>
-      <button onclick="logout()" class="bg-red-50 text-red-600 px-4 py-2 rounded-lg text-sm font-bold">Keluar</button>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div class="col-span-1 bg-white p-6 rounded-2xl shadow-sm border border-gray-100 h-fit space-y-6">
-        <div class="bg-gray-900 p-6 rounded-xl text-white shadow-lg text-center">
-          <p class="text-sm text-gray-300 mb-1">Saldo Tersedia</p>
-          <p id="teksSaldo" class="text-3xl font-extrabold">Rp 0</p>
+  <!-- ===================================== -->
+  <!-- VIEW 1: LOGIN SCREEN                  -->
+  <!-- ===================================== -->
+  <main id="loginScreen" class="flex-1 flex flex-col justify-center items-center p-4 sm:p-6">
+    <div class="w-full max-w-md space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-[#CFE3F3] p-6 sm:p-8">
+        <div class="flex flex-col items-center text-center mb-6 pb-6 border-b border-[#E4EFF8]">
+          <img src="logo diginus store.png" alt="Logo Diginus Store" class="w-12 h-12 object-contain mb-3.5">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#FFBA49] text-[#142B50] text-[10px] font-extrabold uppercase tracking-[0.14em] mb-2.5">
+            Diginus Store · Portal Mitra &amp; Admin
+          </span>
+          <h1 class="text-2xl font-extrabold text-[#142B50] tracking-tight">
+            Masuk ke <span class="text-[#1454E9]">Portal Sistem</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-[#142B50]/75 mt-1.5 leading-relaxed max-w-xs">
+            Gunakan ID Reseller, Nomor WhatsApp terdaftar, atau Kunci Admin.
+          </p>
         </div>
-        <form onsubmit="tarikDana(event)" class="space-y-3">
-          <input type="number" id="nominalWd" placeholder="Nominal Penarikan..." required class="w-full border p-3 rounded-xl focus:ring-2 focus:ring-green-500 text-sm">
-          <button type="submit" id="btnWd" class="w-full bg-green-600 text-white p-3 rounded-xl font-bold">Ajukan Pencairan</button>
+
+        <form onsubmit="prosesLogin(event)" class="space-y-4">
+          <div>
+            <label for="kunciLogin" class="block text-xs font-bold uppercase tracking-wider text-[#142B50] mb-1.5">
+              ID Akun / Nomor WA / Kunci Admin
+            </label>
+            <input
+              type="text"
+              id="kunciLogin"
+              placeholder="Contoh: RES01 atau 0812..."
+              required
+              class="w-full border border-[#CFE3F3] bg-[#F0F7FC] px-4 py-3.5 rounded-xl focus:bg-white focus:border-[#1454E9] focus:ring-2 focus:ring-[#1454E9]/20 font-semibold text-sm text-[#142B50] outline-none transition-all"
+            >
+          </div>
+          <button
+            type="submit"
+            id="btnLogin"
+            class="w-full bg-[#0A829E] hover:bg-[#1454E9] text-white py-3.5 px-4 rounded-xl font-bold text-sm shadow-sm transition-colors"
+          >
+            Masuk ke Sistem
+          </button>
         </form>
-        <p id="msgWd" class="text-xs font-bold text-center"></p>
+        <p id="msgLogin" class="text-xs font-bold mt-3 text-center text-red-600"></p>
+
+        <div class="mt-6 pt-4 border-t border-[#E4EFF8] flex items-center justify-between text-xs">
+          <a href="index.html" class="font-semibold text-[#0A829E] hover:text-[#1454E9] transition-colors">&larr; Kembali ke Toko</a>
+          <a href="cpns.html" class="font-semibold text-[#1454E9] hover:underline">Portal E-Book CPNS</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================== -->
+  <!-- VIEW 2: RESELLER DASHBOARD            -->
+  <!-- ===================================== -->
+  <section id="dashboardScreen" class="hidden flex-1 flex flex-col">
+    <header class="sticky top-0 z-30 bg-[#142B50] text-white border-b border-white/10 shadow-sm">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-lg bg-white flex items-center justify-center shrink-0">
+            <img src="logo diginus store.png" alt="Diginus" class="w-6 h-6 object-contain">
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm sm:text-base font-extrabold text-white truncate">
+              Halo, <span id="namaResellerText" class="text-[#FFBA49]"></span>
+            </div>
+            <div class="text-[11px] text-[#CFE3F3] truncate">
+              Kode Partner: <span id="kodeResellerText" class="font-bold text-white"></span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="index.html" class="hidden sm:inline-flex px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-[#CFE3F3] hover:text-white text-xs font-semibold transition-colors">
+            Lihat Toko
+          </a>
+          <button type="button" onclick="logout()" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-red-500 text-white text-xs font-bold transition-colors">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 flex-1">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Saldo & Pencairan Card -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-[#CFE3F3] shadow-sm p-5 sm:p-6 space-y-5">
+          <div class="bg-[#CFE3F3] border border-[#B8D4EB] rounded-xl p-5 text-center space-y-1.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-[#0A829E]">Saldo Komisi Tersedia</p>
+            <p id="teksSaldo" class="tabular-nums text-2xl sm:text-3xl font-extrabold text-[#142B50]">Rp 0</p>
+          </div>
+
+          <form onsubmit="tarikDana(event)" class="space-y-3">
+            <div>
+              <label for="nominalWd" class="block text-xs font-bold text-[#142B50] mb-1">Ajukan Pencairan Dana</label>
+              <input
+                type="number"
+                id="nominalWd"
+                placeholder="Nominal penarikan (Rp)..."
+                required
+                class="w-full border border-[#CFE3F3] bg-[#F0F7FC] px-3.5 py-3 rounded-xl focus:bg-white focus:border-[#1454E9] outline-none text-sm font-semibold tabular-nums"
+              >
+            </div>
+            <button type="submit" id="btnWd" class="w-full bg-[#0A829E] hover:bg-[#1454E9] text-white py-3 px-4 rounded-xl font-bold text-sm transition-colors">
+              Ajukan Pencairan
+            </button>
+          </form>
+          <p id="msgWd" class="text-xs font-bold text-center"></p>
+        </div>
+
+        <!-- Tables Column -->
+        <div class="lg:col-span-8 space-y-6">
+          <div class="bg-white rounded-2xl border border-[#CFE3F3] shadow-sm overflow-hidden">
+            <div class="px-5 py-4 bg-[#CFE3F3]/45 border-b border-[#CFE3F3] flex items-center justify-between">
+              <h3 class="text-sm sm:text-base font-extrabold text-[#142B50]">Penjualan Terakhir</h3>
+              <button type="button" onclick="refreshResellerData()" class="px-3 py-1.5 rounded-lg bg-white border border-[#CFE3F3] hover:border-[#1454E9] text-xs font-bold text-[#1454E9] transition-colors">
+                ↻ Refresh
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="text-[11px] text-[#0A829E] font-bold uppercase tracking-wider bg-[#F0F7FC] border-b border-[#CFE3F3]">
+                  <tr>
+                    <th class="px-5 py-3">Tanggal</th>
+                    <th class="px-5 py-3">Pelanggan</th>
+                    <th class="px-5 py-3">Produk</th>
+                    <th class="px-5 py-3 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelPesanan" class="divide-y divide-[#E4EFF8]"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-[#CFE3F3] shadow-sm overflow-hidden">
+            <div class="px-5 py-4 bg-[#CFE3F3]/45 border-b border-[#CFE3F3]">
+              <h3 class="text-sm sm:text-base font-extrabold text-[#142B50]">Riwayat Mutasi</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="text-[11px] text-[#0A829E] font-bold uppercase tracking-wider bg-[#F0F7FC] border-b border-[#CFE3F3]">
+                  <tr>
+                    <th class="px-5 py-3">Tanggal</th>
+                    <th class="px-5 py-3">Jenis</th>
+                    <th class="px-5 py-3">Nominal</th>
+                    <th class="px-5 py-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelMutasi" class="divide-y divide-[#E4EFF8]"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================== -->
+  <!-- VIEW 3: SUPER ADMIN PANEL             -->
+  <!-- ===================================== -->
+  <section id="adminScreen" class="hidden flex-1 flex flex-col">
+    <header class="sticky top-0 z-30 bg-[#142B50] text-white border-b border-white/10 shadow-sm">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-lg bg-white flex items-center justify-center shrink-0">
+            <img src="logo diginus store.png" alt="Diginus" class="w-6 h-6 object-contain">
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-lg font-extrabold text-white truncate">Super Admin Panel</h1>
+            <p class="text-[11px] text-[#CFE3F3] truncate">Manajemen Pusat Diginus Store</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+          <a href="cpns.html?mode=admin" class="hidden sm:inline-flex px-3 py-2 rounded-lg bg-[#FFBA49] hover:bg-[#f5ad38] text-[#142B50] text-xs font-extrabold transition-colors">
+            Admin CPNS
+          </a>
+          <a href="admin_invoice_settings.html" class="hidden sm:inline-flex px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-[#CFE3F3] hover:text-white text-xs font-semibold transition-colors">
+            Pengaturan Invoice
+          </a>
+          <button type="button" onclick="logout()" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-red-500 text-white text-xs font-bold transition-colors">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 flex-1">
+      <!-- Quick Links Mobile -->
+      <div class="flex sm:hidden gap-2">
+        <a href="cpns.html?mode=admin" class="flex-1 text-center py-2.5 px-3 rounded-xl bg-[#FFBA49] text-[#142B50] text-xs font-extrabold">Admin CPNS</a>
+        <a href="admin_invoice_settings.html" class="flex-1 text-center py-2.5 px-3 rounded-xl bg-white border border-[#CFE3F3] text-[#142B50] text-xs font-bold">Pengaturan Invoice</a>
       </div>
 
-      <div class="col-span-1 md:col-span-2 space-y-6">
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <div class="px-6 py-4 bg-gray-50 border-b flex justify-between">
-            <h3 class="font-bold">Penjualan Terakhir</h3>
-            <button onclick="refreshResellerData()" class="text-xs font-bold text-blue-600">↻ Refresh</button>
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-[#CFE3F3] shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-[#0A829E] mb-1">Laba Kas Diginus</p>
+          <p id="adminTotalKas" class="tabular-nums text-2xl sm:text-3xl font-extrabold text-[#142B50]">Rp 0</p>
+        </div>
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-[#CFE3F3] shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-[#0A829E] mb-1">Pesanan Pending</p>
+          <p id="adminTotalPesananPending" class="tabular-nums text-2xl sm:text-3xl font-extrabold text-[#1454E9]">0 <span class="text-base font-semibold text-[#142B50]/60">Transaksi</span></p>
+        </div>
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-[#CFE3F3] shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-[#0A829E] mb-1">Pencairan Pending</p>
+          <p id="adminTotalCairPending" class="tabular-nums text-2xl sm:text-3xl font-extrabold text-[#142B50]">0 <span class="text-base font-semibold text-[#142B50]/60">Request</span></p>
+        </div>
+      </div>
+
+      <!-- Admin Tables -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-[#CFE3F3] shadow-sm overflow-hidden">
+          <div class="px-5 py-4 bg-[#CFE3F3]/45 border-b border-[#CFE3F3] flex justify-between items-center">
+            <h3 class="text-sm sm:text-base font-extrabold text-[#142B50]">Menunggu Verifikasi Pembayaran</h3>
+            <button type="button" onclick="refreshAdminData()" class="px-3 py-1.5 rounded-lg bg-white border border-[#CFE3F3] hover:border-[#1454E9] text-xs font-bold text-[#1454E9] transition-colors">
+              ↻ Refresh
+            </button>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
-              <thead class="text-xs text-gray-500 uppercase bg-gray-50 border-b">
-                <tr><th class="px-6 py-3">Tanggal</th><th class="px-6 py-3">Pelanggan</th><th class="px-6 py-3">Produk</th><th class="px-6 py-3 text-center">Aksi</th></tr>
+              <thead class="text-[11px] text-[#0A829E] font-bold uppercase tracking-wider bg-[#F0F7FC] border-b border-[#CFE3F3]">
+                <tr><th class="px-5 py-3">Pesanan</th><th class="px-5 py-3 text-center">Aksi Admin</th></tr>
               </thead>
-              <tbody id="tabelPesanan" class="divide-y divide-gray-100"></tbody>
+              <tbody id="adminTabelPesanan" class="divide-y divide-[#E4EFF8]"></tbody>
             </table>
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <div class="px-6 py-4 bg-gray-50 border-b"><h3 class="font-bold">Riwayat Mutasi</h3></div>
+        <div class="bg-white rounded-2xl border border-[#CFE3F3] shadow-sm overflow-hidden">
+          <div class="px-5 py-4 bg-[#CFE3F3]/45 border-b border-[#CFE3F3]">
+            <h3 class="text-sm sm:text-base font-extrabold text-[#142B50]">Antrean Pencairan Komisi</h3>
+          </div>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
-              <thead class="text-xs text-gray-500 uppercase bg-gray-50 border-b">
-                <tr><th class="px-6 py-3">Tanggal</th><th class="px-6 py-3">Jenis</th><th class="px-6 py-3">Nominal</th><th class="px-6 py-3">Status</th></tr>
+              <thead class="text-[11px] text-[#0A829E] font-bold uppercase tracking-wider bg-[#F0F7FC] border-b border-[#CFE3F3]">
+                <tr><th class="px-5 py-3">Pengajuan</th><th class="px-5 py-3 text-center">Aksi Admin</th></tr>
               </thead>
-              <tbody id="tabelMutasi" class="divide-y divide-gray-100"></tbody>
+              <tbody id="adminTabelPencairan" class="divide-y divide-[#E4EFF8]"></tbody>
             </table>
           </div>
         </div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <div id="adminScreen" class="hidden max-w-6xl mx-auto p-4 md:p-8 space-y-6">
-    <div class="flex justify-between items-center bg-gradient-to-r from-blue-900 to-indigo-900 p-6 rounded-2xl shadow-lg">
-      <div>
-        <h1 class="text-2xl font-extrabold text-white flex items-center gap-2">
-          <svg class="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a4 4 0 00-4 4v1H5a1 1 0 00-.994.89l-1 9A1 1 0 004 18h12a1 1 0 00.994-1.11l-1-9A1 1 0 0015 7h-1V6a4 4 0 00-4-4zm2 5V6a2 2 0 10-4 0v1h4zm-6 3a1 1 0 112 0 1 1 0 01-2 0zm7-1a1 1 0 100 2 1 1 0 000-2z"></path></svg>
-          Super Admin Panel
-        </h1>
-        <p class="text-sm text-blue-200">Manajemen Pusat Diginus Store</p>
-      </div>
-      <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md">Keluar Sistem</button>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-        <p class="text-sm text-gray-500 font-bold mb-1 uppercase">Laba Kas Diginus</p>
-        <p id="adminTotalKas" class="text-3xl font-extrabold text-green-600">Rp 0</p>
-      </div>
-      <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-        <p class="text-sm text-gray-500 font-bold mb-1 uppercase">Pesanan Pending</p>
-        <p id="adminTotalPesananPending" class="text-3xl font-extrabold text-yellow-600">0 <span class="text-lg font-medium text-gray-400">Transaksi</span></p>
-      </div>
-      <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-        <p class="text-sm text-gray-500 font-bold mb-1 uppercase">Pencairan Pending</p>
-        <p id="adminTotalCairPending" class="text-3xl font-extrabold text-red-500">0 <span class="text-lg font-medium text-gray-400">Request</span></p>
+  <!-- FOOTER -->
+  <footer class="bg-[#142B50] text-[#CFE3F3] border-t border-white/10 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+      <div><b class="text-white">Diginus Store</b> · Portal Kemitraan &amp; Manajemen</div>
+      <div class="flex items-center gap-4">
+        <a href="index.html" class="hover:text-white">Toko Utama</a>
+        <a href="cpns.html" class="text-[#FFBA49] hover:underline font-semibold">Portal CPNS</a>
       </div>
     </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      
-      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div class="px-6 py-4 bg-gray-50 border-b flex justify-between items-center">
-          <h3 class="font-bold text-gray-800">Menunggu Verifikasi Pembayaran</h3>
-          <button onclick="refreshAdminData()" class="text-xs font-bold text-blue-600 hover:text-blue-800">↻ Refresh</button>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="text-xs text-gray-500 uppercase bg-gray-50 border-b">
-              <tr><th class="px-6 py-3">Pesanan</th><th class="px-6 py-3 text-center">Aksi Admin</th></tr>
-            </thead>
-            <tbody id="adminTabelPesanan" class="divide-y divide-gray-100"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div class="px-6 py-4 bg-gray-50 border-b">
-          <h3 class="font-bold text-gray-800">Antrean Pencairan Komisi</h3>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="text-xs text-gray-500 uppercase bg-gray-50 border-b">
-              <tr><th class="px-6 py-3">Pengajuan</th><th class="px-6 py-3 text-center">Aksi Admin</th></tr>
-            </thead>
-            <tbody id="adminTabelPencairan" class="divide-y divide-gray-100"></tbody>
-          </table>
-        </div>
-      </div>
-
-    </div>
-  </div>
+  </footer>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwquRuvUVaQx6BEGkmKRo-gDmB55pWV7HWc4xVl83by5kn_h9JeYj1jvan0aQssjDmR/exec'; 
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwquRuvUVaQx6BEGkmKRo-gDmB55pWV7HWc4xVl83by5kn_h9JeYj1jvan0aQssjDmR/exec';
 
     let sessionRole = '';
     let sessionActiveCode = '';
@@ -151,7 +302,6 @@
       } catch (e) { return { status: 'ERROR', message: 'Koneksi API gagal.' }; }
     }
 
-    // Helper: paksa browser download file PDF dari base64
     function unduhPdfDariBase64(base64, fileName) {
       const link = document.createElement('a');
       link.href = 'data:application/pdf;base64,' + base64;
@@ -171,11 +321,11 @@
       btn.innerText = 'Membuka Sistem...'; btn.disabled = true;
 
       const res = await callAPI('getDashboardData', kunci);
-      
-      if(res.status === 'SUCCESS') {
+
+      if (res.status === 'SUCCESS') {
         sessionRole = res.role;
         document.getElementById('loginScreen').classList.add('hidden');
-        
+
         if (sessionRole === 'ADMIN') {
           document.getElementById('adminScreen').classList.remove('hidden');
           renderAdmin(res.data);
@@ -203,105 +353,102 @@
     // =====================================
     async function refreshAdminData() {
       const res = await callAPI('getDashboardData', 'ADMINROHIM');
-      if(res.status === 'SUCCESS') renderAdmin(res.data);
+      if (res.status === 'SUCCESS') renderAdmin(res.data);
     }
 
     function renderAdmin(data) {
-      // 1. Render Kartu Statistik
       document.getElementById('adminTotalKas').innerText = 'Rp ' + data.kas.toLocaleString('id-ID');
-      
-      const pPending = data.pesanan.filter(p => p.status === 'Menunggu Verifikasi');
-      document.getElementById('adminTotalPesananPending').innerHTML = `${pPending.length} <span class="text-lg font-medium text-gray-400">Transaksi</span>`;
-      
-      const cPending = data.pencairan.filter(c => c.status === 'Pending');
-      document.getElementById('adminTotalCairPending').innerHTML = `${cPending.length} <span class="text-lg font-medium text-gray-400">Request</span>`;
 
-      // 2. Render Tabel Pesanan (Hanya yang pending/belum diverifikasi admin)
+      const pPending = data.pesanan.filter(p => p.status === 'Menunggu Verifikasi');
+      document.getElementById('adminTotalPesananPending').innerHTML = `${pPending.length} <span class="text-base font-semibold text-[#142B50]/60">Transaksi</span>`;
+
+      const cPending = data.pencairan.filter(c => c.status === 'Pending');
+      document.getElementById('adminTotalCairPending').innerHTML = `${cPending.length} <span class="text-base font-semibold text-[#142B50]/60">Request</span>`;
+
       const tbPesanan = document.getElementById('adminTabelPesanan'); tbPesanan.innerHTML = '';
-      if(pPending.length === 0) tbPesanan.innerHTML = `<tr><td colspan="2" class="px-6 py-8 text-center text-gray-400 italic">Semua pesanan sudah diverifikasi.</td></tr>`;
+      if (pPending.length === 0) tbPesanan.innerHTML = `<tr><td colspan="2" class="px-5 py-8 text-center text-[#142B50]/50 italic">Semua pesanan sudah diverifikasi.</td></tr>`;
       else pPending.forEach(p => {
         tbPesanan.innerHTML += `
-          <tr class="hover:bg-blue-50 transition-colors">
-            <td class="px-6 py-4">
-              <div class="font-bold text-gray-900">${p.nama} <span class="text-xs text-blue-600 bg-blue-100 px-2 py-0.5 rounded-md ml-1">${p.reseller}</span></div>
-              <div class="text-xs text-gray-500 mt-1">${p.idPesanan} • ${p.produk}</div>
+          <tr class="hover:bg-[#F0F7FC] transition-colors">
+            <td class="px-5 py-4">
+              <div class="font-bold text-[#142B50]">${p.nama} <span class="text-[10px] font-extrabold text-[#142B50] bg-[#FFBA49]/35 px-2 py-0.5 rounded ml-1">${p.reseller}</span></div>
+              <div class="text-xs text-[#0A829E] font-medium mt-1">${p.idPesanan} • ${p.produk}</div>
             </td>
-            <td class="px-6 py-4 text-center space-y-2 flex flex-col items-center">
-              <a href="${p.bukti}" target="_blank" class="text-xs font-bold text-indigo-600 underline hover:text-indigo-800">Lihat Bukti TF</a>
-              <button onclick="adminAction('PESANAN', ${p.baris})" class="w-full max-w-[120px] bg-green-500 hover:bg-green-600 text-white py-1.5 rounded-lg text-xs font-bold shadow transition-all">ACC Pesanan</button>
+            <td class="px-5 py-4 text-center space-y-2 flex flex-col items-center">
+              <a href="${p.bukti}" target="_blank" class="text-xs font-bold text-[#1454E9] underline hover:text-[#142B50]">Lihat Bukti TF</a>
+              <button onclick="adminAction('PESANAN', ${p.baris})" class="w-full max-w-[130px] bg-[#0A829E] hover:bg-[#1454E9] text-white py-1.5 rounded-lg text-xs font-bold shadow-xs transition-colors">ACC Pesanan</button>
             </td>
           </tr>`;
       });
 
-      // 3. Render Tabel Pencairan (Hanya yang pending)
       const tbCair = document.getElementById('adminTabelPencairan'); tbCair.innerHTML = '';
-      if(cPending.length === 0) tbCair.innerHTML = `<tr><td colspan="2" class="px-6 py-8 text-center text-gray-400 italic">Tidak ada antrean pencairan.</td></tr>`;
+      if (cPending.length === 0) tbCair.innerHTML = `<tr><td colspan="2" class="px-5 py-8 text-center text-[#142B50]/50 italic">Tidak ada antrean pencairan.</td></tr>`;
       else cPending.forEach(c => {
         tbCair.innerHTML += `
-          <tr class="hover:bg-red-50 transition-colors">
-            <td class="px-6 py-4">
-              <div class="font-bold text-gray-900">Reseller: ${c.reseller}</div>
-              <div class="text-sm font-extrabold text-red-600 mt-1">Rp ${c.nominal.toLocaleString('id-ID')}</div>
-              <div class="text-xs text-gray-400 mt-1">ID: ${c.id}</div>
+          <tr class="hover:bg-[#F0F7FC] transition-colors">
+            <td class="px-5 py-4">
+              <div class="font-bold text-[#142B50]">Reseller: ${c.reseller}</div>
+              <div class="text-sm font-extrabold text-[#1454E9] tabular-nums mt-1">Rp ${c.nominal.toLocaleString('id-ID')}</div>
+              <div class="text-xs text-[#142B50]/55 mt-1">ID: ${c.id}</div>
             </td>
-            <td class="px-6 py-4 text-center flex flex-col items-center justify-center">
-              <button onclick="adminAction('PENCAIRAN', ${c.baris})" class="w-full max-w-[120px] bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg text-xs font-bold shadow transition-all">ACC Transfer</button>
+            <td class="px-5 py-4 text-center flex flex-col items-center justify-center">
+              <button onclick="adminAction('PENCAIRAN', ${c.baris})" class="w-full max-w-[130px] bg-[#0A829E] hover:bg-[#1454E9] text-white py-2 rounded-lg text-xs font-bold shadow-xs transition-colors">ACC Transfer</button>
             </td>
           </tr>`;
       });
     }
 
     async function adminAction(jenisAsal, barisSpreadsheet) {
-      if(!confirm(`Yakin ingin menyetujui ${jenisAsal === 'PESANAN' ? 'pesanan' : 'pencairan dana'} ini? Tindakan ini akan memicu WhatsApp ke Reseller.`)) return;
-      
+      if (!confirm(`Yakin ingin menyetujui ${jenisAsal === 'PESANAN' ? 'pesanan' : 'pencairan dana'} ini? Tindakan ini akan memicu notifikasi ke Reseller & Customer.`)) return;
+
       const res = await callAPI('adminTandaiSelesai', { jenis: jenisAsal, baris: barisSpreadsheet });
       alert(res.message);
-      if(res.status === 'SUCCESS') refreshAdminData();
+      if (res.status === 'SUCCESS') refreshAdminData();
     }
 
     // =====================================
-    // FUNGSI RENDER RESELLER (Biasa)
+    // FUNGSI RENDER RESELLER
     // =====================================
     async function refreshResellerData() {
       const res = await callAPI('getDashboardData', sessionActiveCode);
-      if(res.status === 'SUCCESS') renderReseller(res.data);
+      if (res.status === 'SUCCESS') renderReseller(res.data);
     }
 
     function renderReseller(data) {
       document.getElementById('namaResellerText').innerText = data.nama;
       document.getElementById('kodeResellerText').innerText = data.kode;
       document.getElementById('teksSaldo').innerText = 'Rp ' + data.saldo.toLocaleString('id-ID');
-      
+
       const tPesan = document.getElementById('tabelPesanan'); tPesan.innerHTML = '';
-      if(data.pesanan.length === 0) tPesan.innerHTML = `<tr><td colspan="4" class="px-6 py-4 text-center text-gray-400">Belum ada transaksi.</td></tr>`;
+      if (data.pesanan.length === 0) tPesan.innerHTML = `<tr><td colspan="4" class="px-5 py-6 text-center text-[#142B50]/50">Belum ada transaksi.</td></tr>`;
       else data.pesanan.forEach(p => {
         let act = p.status === 'Selesai'
-          ? `<span class="px-2 py-1 bg-green-100 text-green-700 rounded-md text-xs font-bold block mb-1">Selesai</span>
+          ? `<span class="px-2.5 py-0.5 bg-[#CFE3F3] text-[#142B50] rounded-full text-[11px] font-bold inline-block mb-1.5">Selesai</span>
              <div class="flex flex-col gap-1">
-               <button onclick="downloadKuitansiReseller('${p.idPesanan}')" class="px-2 py-1 bg-gray-800 hover:bg-black text-white rounded-md text-xs font-bold">Download Kuitansi</button>
-               <button onclick="kirimKuitansiReseller('${p.idPesanan}')" class="px-2 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded-md text-xs font-bold">Kirim Kuitansi</button>
+               <button onclick="downloadKuitansiReseller('${p.idPesanan}')" class="px-2.5 py-1.5 bg-[#142B50] hover:bg-[#1454E9] text-white rounded-lg text-xs font-bold transition-colors">Download Kuitansi</button>
+               <button onclick="kirimKuitansiReseller('${p.idPesanan}')" class="px-2.5 py-1.5 bg-[#FFBA49] hover:bg-[#f5ad38] text-[#142B50] rounded-lg text-xs font-extrabold transition-colors">Kirim Kuitansi</button>
              </div>`
-          : `<button onclick="resellerTandaiSelesai('${p.idPesanan}')" class="px-2 py-1 bg-blue-600 text-white rounded-md text-xs font-bold">Selesaikan</button>`;
-        tPesan.innerHTML += `<tr><td class="px-6 py-3 text-gray-500">${p.tanggal}</td><td class="px-6 py-3 font-semibold">${p.namaCustomer}</td><td class="px-6 py-3 text-gray-500">${p.produk}</td><td class="px-6 py-3 text-center">${act}</td></tr>`;
+          : `<button onclick="resellerTandaiSelesai('${p.idPesanan}')" class="px-3 py-1.5 bg-[#0A829E] hover:bg-[#1454E9] text-white rounded-lg text-xs font-bold transition-colors">Selesaikan</button>`;
+        tPesan.innerHTML += `<tr class="hover:bg-[#F0F7FC] transition-colors"><td class="px-5 py-3 text-[#142B50]/70 whitespace-nowrap">${p.tanggal}</td><td class="px-5 py-3 font-bold text-[#142B50]">${p.namaCustomer}</td><td class="px-5 py-3 text-[#142B50]/80">${p.produk}</td><td class="px-5 py-3 text-center">${act}</td></tr>`;
       });
 
       const tMutasi = document.getElementById('tabelMutasi'); tMutasi.innerHTML = '';
-      if(data.mutasi.length === 0) tMutasi.innerHTML = `<tr><td colspan="4" class="px-6 py-4 text-center text-gray-400">Belum ada mutasi.</td></tr>`;
+      if (data.mutasi.length === 0) tMutasi.innerHTML = `<tr><td colspan="4" class="px-5 py-6 text-center text-[#142B50]/50">Belum ada mutasi.</td></tr>`;
       else data.mutasi.forEach(m => {
-        let warna = m.jenis === 'Komisi' ? 'text-green-600' : 'text-red-500';
-        tMutasi.innerHTML += `<tr><td class="px-6 py-3 text-gray-500">${m.tanggal}</td><td class="px-6 py-3 font-semibold">${m.jenis}</td><td class="px-6 py-3 font-bold ${warna}">Rp ${m.nominal.toLocaleString('id-ID')}</td><td class="px-6 py-3"><span class="px-2 py-1 bg-gray-100 rounded-md text-xs font-bold">${m.status}</span></td></tr>`;
+        let warna = m.jenis === 'Komisi' ? 'text-[#0A829E]' : 'text-red-600';
+        tMutasi.innerHTML += `<tr class="hover:bg-[#F0F7FC] transition-colors"><td class="px-5 py-3 text-[#142B50]/70 whitespace-nowrap">${m.tanggal}</td><td class="px-5 py-3 font-bold text-[#142B50]">${m.jenis}</td><td class="px-5 py-3 font-extrabold tabular-nums ${warna}">Rp ${m.nominal.toLocaleString('id-ID')}</td><td class="px-5 py-3"><span class="px-2.5 py-0.5 bg-[#F0F7FC] border border-[#CFE3F3] text-[#142B50] rounded-full text-[11px] font-bold">${m.status}</span></td></tr>`;
       });
     }
 
     async function resellerTandaiSelesai(idPesanan) {
-      if(!confirm('Selesaikan pesanan ini?')) return;
+      if (!confirm('Selesaikan pesanan ini?')) return;
       const res = await callAPI('resellerTandaiSelesai', { idPesanan: idPesanan, kodeReseller: sessionActiveCode });
       alert(res.message);
-      if(res.status === 'SUCCESS') refreshResellerData();
+      if (res.status === 'SUCCESS') refreshResellerData();
     }
 
     async function kirimKuitansiReseller(idPesanan) {
-      if (!confirm('Kirim kuitansi pembayaran ke email customer?')) return;
+      if (!confirm('Kirim kuitansi PDF ke Email & WhatsApp customer?')) return;
       const res = await callAPI('kirimKuitansi', { idPesanan: idPesanan, kodeReseller: sessionActiveCode });
       alert(res.message);
     }
@@ -316,11 +463,11 @@
       e.preventDefault();
       const btn = document.getElementById('btnWd'); btn.innerText = 'Tunggu...'; btn.disabled = true;
       const res = await callAPI('ajukanPencairan', { kodeReseller: sessionActiveCode, nominal: document.getElementById('nominalWd').value });
-      
+
       const msg = document.getElementById('msgWd');
-      msg.innerText = res.message; msg.className = res.status === 'SUCCESS' ? 'text-xs font-bold mt-2 text-green-600' : 'text-xs font-bold mt-2 text-red-500';
-      if(res.status === 'SUCCESS') { document.getElementById('nominalWd').value = ''; refreshResellerData(); }
-      
+      msg.innerText = res.message; msg.className = res.status === 'SUCCESS' ? 'text-xs font-bold mt-2 text-[#0A829E]' : 'text-xs font-bold mt-2 text-red-600';
+      if (res.status === 'SUCCESS') { document.getElementById('nominalWd').value = ''; refreshResellerData(); }
+
       btn.innerText = 'Ajukan Pencairan'; btn.disabled = false;
       setTimeout(() => msg.innerText = '', 5000);
     }
