@@ -573,20 +573,24 @@
     e.preventDefault();
     const raw = $('adminNewEmails').value;
     const nama = $('adminNewNama').value;
+    const wa = $('adminNewWa') ? $('adminNewWa').value : '';
     const catatan = $('adminNewCatatan').value;
+    const portalUrl = window.location.origin + window.location.pathname;
     const btn = $('btnAdminAdd');
     const msg = $('adminAddMsg');
 
     msg.classList.add('hidden');
     btn.disabled = true;
-    btn.textContent = 'Menyimpan...';
+    btn.textContent = 'Menyimpan & Mengirim Akses...';
 
     try {
       const res = await callApi('adminAddEmails', {
         kunciAdmin: state.adminKey,
         emails: raw,
         nama,
-        catatan
+        wa,
+        catatan,
+        portalUrl
       });
 
       if (res.status === 'SUCCESS') {
@@ -594,6 +598,7 @@
         msg.className = 'text-xs font-semibold rounded-xl p-2.5 text-center bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900';
         $('adminNewEmails').value = '';
         $('adminNewNama').value = '';
+        if ($('adminNewWa')) $('adminNewWa').value = '';
         $('adminNewCatatan').value = '';
         await refreshAdminList();
       } else {
@@ -605,7 +610,7 @@
       msg.className = 'text-xs font-semibold rounded-xl p-2.5 text-center bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400';
     } finally {
       btn.disabled = false;
-      btn.textContent = '+ Daftarkan Email Sekarang';
+      btn.textContent = '+ Daftarkan & Kirim Akses';
     }
   };
 
@@ -661,6 +666,7 @@
       return (
         item.email.toLowerCase().includes(q) ||
         (item.nama || '').toLowerCase().includes(q) ||
+        (item.wa || '').toLowerCase().includes(q) ||
         (item.catatan || '').toLowerCase().includes(q)
       );
     });
@@ -685,6 +691,7 @@
             </div>
             <div class="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap gap-x-3 gap-y-0.5">
               ${item.nama ? `<span>Nama: <b>${escapeHtml(item.nama)}</b></span>` : ''}
+              ${item.wa ? `<span>WA: <b>${escapeHtml(item.wa)}</b></span>` : ''}
               ${item.catatan ? `<span>Catatan: ${escapeHtml(item.catatan)}</span>` : ''}
               <span>Login: <b>${item.jumlahAkses || 0}x</b></span>
               ${item.terakhirAkses && item.terakhirAkses !== '-' ? `<span>Terakhir: ${escapeHtml(item.terakhirAkses)}</span>` : ''}

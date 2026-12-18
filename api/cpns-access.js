@@ -135,7 +135,9 @@ module.exports = async function handler(req, res) {
         kunciAdmin,
         emails: cleanedEmails,
         nama: String(payload.nama || '').trim(),
-        catatan: String(payload.catatan || '').trim()
+        catatan: String(payload.catatan || '').trim(),
+        wa: String(payload.wa || '').trim(),
+        portalUrl: String(payload.portalUrl || '').trim()
       });
 
       return res.status(200).json(gasRes);
