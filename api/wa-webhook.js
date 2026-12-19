@@ -21,13 +21,68 @@
 function parseBody(req) {
   if (!req.body) return {};
   if (typeof req.body === 'string') {
+    const trimmed = req.body.trim();
+    if (!trimmed) return {};
     try {
-      return JSON.parse(req.body);
+      return JSON.parse(trimmed);
     } catch (_) {
-      return {};
+      try {
+        return Object.fromEntries(new URLSearchParams(trimmed));
+      } catch (_) {
+        return {};
+      }
     }
   }
   return req.body;
+}
+
+function extractIncomingMessage(body) {
+  const m = body.message !== undefined ? body.message : (body.text ?? body.msg ?? body.body ?? body.data?.message);
+  if (typeof m === 'string') return m.trim();
+  if (m && typeof m === 'object') {
+    return String(
+      m.conversation ||
+      m.extendedTextMessage?.text ||
+      m.imageMessage?.caption ||
+      m.text ||
+      ''
+    ).trim();
+  }
+  return '';
+}
+
+function extractIncomingSender(body, deviceNumber) {
+  const deviceNorm = normalizeWaNumber(deviceNumber || body.device || '');
+  const candidates = [
+    body.participantPn,
+    body.senderPn,
+    body.remoteJidAlt,
+    body.key?.remoteJidAlt,
+    body.key?.participantPn,
+    body.participant,
+    body.from,
+    body.number,
+    body.phone,
+    body.chatId,
+    body.data?.from,
+    body.key?.remoteJid,
+    body.sender
+  ];
+
+  for (const cand of candidates) {
+    if (!cand) continue;
+    const str = String(cand);
+    if (str.includes('@lid')) continue; // Lewati ID internal @lid jika ada nomor asli
+    const norm = normalizeWaNumber(str);
+    if (norm && norm !== deviceNorm) return { raw: str, norm };
+  }
+
+  for (const cand of candidates) {
+    if (!cand) continue;
+    const norm = normalizeWaNumber(cand);
+    if (norm) return { raw: String(cand), norm };
+  }
+  return { raw: '', norm: '' };
 }
 
 function normalizeWaNumber(raw) {
@@ -75,6 +130,8 @@ async function sendMpwaMessage(mpwaUrl, apiKey, sender, targetNumber, message) {
       footer: 'Diginus Store Admin Bot'
     })
   });
+  const resText = await res.text().catch(() => '');
+  console.log('[WA-WEBHOOK] MPWA send-message:', res.status, resText.slice(0, 200));
   return res.ok;
 }
 
@@ -541,13 +598,6 @@ async function tryFastCommand(rawMessage, webappUrl, adminKey) {
 // MAIN WEBHOOK HANDLER
 // ==========================================
 module.exports = async function handler(req, res) {
-  if (req.method === 'GET') {
-    return res.status(200).json({ status: 'OK', message: 'Diginus Store WA AI Webhook aktif.' });
-  }
-  if (req.method !== 'POST') {
-    return res.status(405).json({ status: 'ERROR', message: 'Method tidak diizinkan.' });
-  }
-
   const WEBAPP_URL = process.env.APPS_SCRIPT_URL;
   const ADMIN_KEY = process.env.ADMIN_KEY;
   const ADMIN_WA_RAW = process.env.ADMIN_WA_NUMBERS || '';
@@ -555,18 +605,48 @@ module.exports = async function handler(req, res) {
   const MPWA_API_KEY = process.env.MPWA_API_KEY;
   const MPWA_SENDER = process.env.MPWA_SENDER;
 
+  if (req.method === 'GET') {
+    return res.status(200).json({
+      status: 'OK',
+      message: 'Diginus Store WA AI Webhook aktif.',
+      config: {
+        APPS_SCRIPT_URL: Boolean(WEBAPP_URL),
+        ADMIN_KEY: Boolean(ADMIN_KEY),
+        ADMIN_WA_NUMBERS: Boolean(ADMIN_WA_RAW.trim()),
+        MPWA_API_KEY: Boolean(MPWA_API_KEY),
+        MPWA_SENDER: Boolean(MPWA_SENDER),
+        AI_API_KEY: Boolean(process.env.AI_API_KEY)
+      }
+    });
+  }
+  if (req.method !== 'POST') {
+    return res.status(405).json({ status: 'ERROR', message: 'Method tidak diizinkan.' });
+  }
+
   if (!WEBAPP_URL || !ADMIN_KEY || !ADMIN_WA_RAW.trim()) {
+    console.warn('[WA-WEBHOOK] Ignored: missing ENV', {
+      hasUrl: Boolean(WEBAPP_URL),
+      hasAdminKey: Boolean(ADMIN_KEY),
+      hasAdminWa: Boolean(ADMIN_WA_RAW.trim())
+    });
     return res.status(200).json({ status: 'ignored', reason: 'ENV_NOT_CONFIGURED' });
   }
 
   const body = parseBody(req);
-  const rawMessage = String(body.message || body.text || '').trim();
-  const rawFrom = body.participant || body.from || body.number || body.sender || '';
-  const senderWa = normalizeWaNumber(rawFrom);
+  const rawMessage = extractIncomingMessage(body);
+  const senderInfo = extractIncomingSender(body, MPWA_SENDER);
+  const senderWa = senderInfo.norm;
 
   const allowedSet = new Set(
     ADMIN_WA_RAW.split(/[\s,;]+/).map(normalizeWaNumber).filter(Boolean)
   );
+
+  console.log('[WA-WEBHOOK] Incoming:', {
+    keys: Object.keys(body || {}),
+    senderWa,
+    hasMessage: Boolean(rawMessage),
+    allowed: Boolean(senderWa && allowedSet.has(senderWa))
+  });
 
   // Tolak diam-diam jika pengirim bukan WA Admin terdaftar
   if (!senderWa || !allowedSet.has(senderWa) || !rawMessage) {
@@ -585,9 +665,13 @@ module.exports = async function handler(req, res) {
     replyText = '❌ Terjadi kesalahan: ' + (err && err.message ? err.message : String(err));
   }
 
+  let sent = false;
   if (replyText) {
-    await sendMpwaMessage(MPWA_URL, MPWA_API_KEY, MPWA_SENDER, replyTarget, replyText).catch(() => {});
+    sent = await sendMpwaMessage(MPWA_URL, MPWA_API_KEY, MPWA_SENDER, replyTarget, replyText).catch(() => false);
   }
 
+  if (!sent && replyText) {
+    return res.status(200).json({ status: true, text: replyText });
+  }
   return res.status(200).json({ status: true });
 };
