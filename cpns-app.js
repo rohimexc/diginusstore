@@ -12,9 +12,10 @@
 
   const state = {
     catalog: null,          // { nama_folder, id_folder, isi: [...] }
-    flatFiles: [],          // [{ id, nama, folderId, folderName, globalIndex }]
+    flatFiles: [],          // [{ id, nama, folderId, folderName, globalIndex, locked, isSample }]
     user: null,             // { email, nama, status }
     isAdminSession: false,
+    isDemoPreview: false,
     adminKey: '',
     adminList: [],
     adminStats: {},
@@ -376,7 +377,9 @@
           nama: file.nama,
           folderId: folder.id,
           folderName: folder.nama,
-          globalIndex: state.flatFiles.length
+          globalIndex: state.flatFiles.length,
+          locked: Boolean(file.locked),
+          isSample: Boolean(file.isSample)
         });
       });
     });
@@ -387,6 +390,7 @@
   }
 
   function matchesFilterAndSearch(file) {
+    if (state.filterMode === 'sample' && !file.isSample) return false;
     if (state.filterMode === 'read' && !state.readMap[file.id]) return false;
     if (state.filterMode === 'unread' && state.readMap[file.id]) return false;
     if (state.filterMode === 'fav' && !state.favMap[file.id]) return false;
@@ -418,7 +422,7 @@
       const res = await callApi('verifyEmail', { email });
       if (res.status === 'SUCCESS' && res.catalog) {
         localStorage.setItem(STORAGE_USER_EMAIL, email);
-        enterPortal(res.user || { email }, res.catalog, false);
+        enterPortal(res.user || { email }, res.catalog, false, false);
       } else {
         msg.textContent = res.message || 'Email belum terdaftar.';
         msg.className = 'text-xs font-semibold rounded-xl p-3 text-center bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900';
@@ -433,17 +437,86 @@
     }
   };
 
-  function enterPortal(user, catalog, isAdmin) {
+  window.enterDemoPreview = async function () {
+    const btn = $('btnDemoPreview');
+    const origHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="w-4 h-4 border-2 border-[#1454E9] border-t-transparent rounded-full animate-spin"></span><span>Membuka Mode Preview...</span>';
+    }
+    try {
+      const res = await callApi('previewCatalog', {});
+      if (res.status === 'SUCCESS' && res.catalog) {
+        enterPortal(res.user || { email: 'MODE PREVIEW GRATIS' }, res.catalog, false, true);
+      } else {
+        showToast(res.message || 'Gagal memuat preview.');
+      }
+    } catch (_) {
+      showToast('Gagal memuat preview. Periksa koneksi internet Anda.');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+  };
+
+  window.openUpgradeModal = function (fileId) {
+    const file = state.flatFiles.find((f) => f.id === fileId);
+    if ($('upgradeModalFolder')) {
+      $('upgradeModalFolder').textContent = file ? file.folderName : 'Koleksi E-Book CPNS';
+    }
+    if ($('upgradeModalFile')) {
+      $('upgradeModalFile').textContent = file ? cleanTitle(file.nama) : 'Akses Penuh 116 E-Book CPNS';
+    }
+    const modal = $('previewUpgradeModal');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    if (anim.windowLenis) anim.windowLenis.stop();
+    if (hasGsap() && modal.firstElementChild) {
+      window.gsap.fromTo(
+        modal.firstElementChild,
+        { scale: 0.93, opacity: 0, y: 12 },
+        { scale: 1, opacity: 1, y: 0, duration: 0.28, ease: 'back.out(1.4)', clearProps: 'transform' }
+      );
+    }
+  };
+
+  window.closeUpgradeModal = function () {
+    const modal = $('previewUpgradeModal');
+    if (modal) modal.classList.add('hidden');
+    if (anim.windowLenis && $('readerContainer').classList.contains('hidden')) {
+      anim.windowLenis.start();
+    }
+  };
+
+  function enterPortal(user, catalog, isAdmin, isDemo) {
     state.user = user;
     state.isAdminSession = Boolean(isAdmin);
+    state.isDemoPreview = Boolean(isDemo);
+    state.filterMode = 'all';
+    state.activeFolderId = null;
+    state.activeFileId = null;
     indexCatalog(catalog);
     loadUserProgress();
 
-    $('portalUserBadge').textContent = isAdmin ? ('Admin Preview • ' + (user.email || 'ADMIN')) : user.email;
+    $('portalUserBadge').textContent = isAdmin
+      ? ('Admin Preview • ' + (user.email || 'ADMIN'))
+      : (state.isDemoPreview ? 'Mode Preview Gratis (6 Sampel)' : user.email);
+
     if (isAdmin) $('btnBackAdmin').classList.remove('hidden');
     else $('btnBackAdmin').classList.add('hidden');
 
-    renderWatermark(user.email || 'ADMIN DIGINUS');
+    if ($('demoTopStrip')) $('demoTopStrip').classList.toggle('hidden', !state.isDemoPreview);
+    if ($('btnDemoBuyHeader')) $('btnDemoBuyHeader').classList.toggle('hidden', !state.isDemoPreview);
+    if ($('readerDemoBar')) $('readerDemoBar').classList.toggle('hidden', !state.isDemoPreview);
+    if ($('btnLogoutAll')) $('btnLogoutAll').textContent = state.isDemoPreview ? 'Login Email' : 'Keluar';
+
+    document.querySelectorAll('.demo-only-chip').forEach((el) => {
+      el.classList.toggle('hidden', !state.isDemoPreview);
+    });
+
+    renderWatermark(state.isDemoPreview ? 'PREVIEW GRATIS • DIGINUS STORE' : (user.email || 'ADMIN DIGINUS'));
     showView('portalView');
     syncExplorerLenis();
     updateFilterChips();
@@ -458,12 +531,14 @@
   }
 
   window.logoutAll = function () {
+    const wasDemo = state.isDemoPreview;
     localStorage.removeItem(STORAGE_USER_EMAIL);
     sessionStorage.removeItem(STORAGE_ADMIN_KEY);
     state.catalog = null;
     state.flatFiles = [];
     state.user = null;
     state.isAdminSession = false;
+    state.isDemoPreview = false;
     state.adminKey = '';
     state.activeFileId = null;
     state.activeFolderId = null;
@@ -476,6 +551,9 @@
     showView('loginView');
     syncExplorerLenis();
     animateLoginEntrance();
+    if (wasDemo && $('userEmailInput')) {
+      setTimeout(() => $('userEmailInput').focus(), 120);
+    }
   };
 
   // =======================================================================
@@ -718,12 +796,54 @@
   // =======================================================================
   function renderAllPortal() {
     renderProgress();
+    renderDemoSamples();
     renderRecent();
     renderSidebarTree();
     renderExplorerDynamic();
   }
 
+  function renderDemoSamples() {
+    const sec = $('demoSampleSection');
+    const list = $('demoSampleList');
+    if (!sec || !list) return;
+
+    const samples = state.flatFiles.filter((f) => f.isSample);
+    if (!state.isDemoPreview || samples.length === 0 || state.searchQuery.trim() || state.activeFolderId || state.filterMode !== 'all') {
+      sec.classList.add('hidden');
+      return;
+    }
+
+    sec.classList.remove('hidden');
+    list.innerHTML = samples.map((f) => `
+      <button type="button" onclick="openFile('${f.id}')" class="text-left bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-[#0A829E]/45 dark:border-blue-800 hover:border-[#1454E9] dark:hover:border-blue-500 transition-all shadow-xs flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-lg bg-[#0A829E] text-white flex flex-col items-center justify-center shrink-0">
+          <span class="text-[8px] font-extrabold uppercase tracking-wider leading-none">FREE</span>
+          <span class="text-[10px] font-extrabold leading-tight">PDF</span>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5 mb-0.5">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0A829E] dark:text-blue-400 truncate">${escapeHtml(f.folderName)}</span>
+          </div>
+          <div class="text-xs font-bold text-[#142B50] dark:text-white line-clamp-2 group-hover:text-[#1454E9] dark:group-hover:text-blue-400">${escapeHtml(cleanTitle(f.nama))}</div>
+        </div>
+      </button>
+    `).join('');
+  }
+
   function renderProgress() {
+    if (state.isDemoPreview) {
+      const sampleCount = state.flatFiles.filter((f) => f.isSample).length;
+      const total = state.flatFiles.length || 116;
+      const pct = Math.round((sampleCount / total) * 100);
+      $('progressText').textContent = `${sampleCount} Sampel / ${total}`;
+      if (hasGsap()) {
+        window.gsap.to($('progressBar'), { width: Math.max(8, pct) + '%', duration: 0.6, ease: 'power2.out' });
+      } else {
+        $('progressBar').style.width = Math.max(8, pct) + '%';
+      }
+      return;
+    }
+
     const total = state.flatFiles.length || 1;
     const readCount = state.flatFiles.filter((f) => state.readMap[f.id]).length;
     const pct = Math.round((readCount / total) * 100);
@@ -772,6 +892,7 @@
   window.setFilterMode = function (mode) {
     state.filterMode = mode;
     updateFilterChips();
+    renderDemoSamples();
     renderSidebarTree();
     renderExplorerDynamic();
   };
@@ -785,6 +906,7 @@
       $('mobileSearchInput').value = state.searchQuery;
     }
     renderSidebarTree();
+    renderDemoSamples();
     renderRecent();
     renderExplorerDynamic();
   };
@@ -846,21 +968,37 @@
     const isActive = state.activeFileId === file.id;
     const isRead = Boolean(state.readMap[file.id]);
     const isFav = Boolean(state.favMap[file.id]);
+    const isLocked = Boolean(file.locked);
+    const isSample = Boolean(state.isDemoPreview && file.isSample);
 
     const activeCls = isActive
       ? 'bg-[#CFE3F3]/60 dark:bg-blue-950/60 text-[#142B50] dark:text-blue-300 border-l-4 border-l-[#1454E9]'
-      : 'hover:bg-[#F0F7FC] dark:hover:bg-slate-800/70 text-[#142B50] dark:text-slate-200';
+      : (isLocked
+        ? 'hover:bg-amber-50/60 dark:hover:bg-slate-800/70 text-[#142B50]/75 dark:text-slate-300'
+        : 'hover:bg-[#F0F7FC] dark:hover:bg-slate-800/70 text-[#142B50] dark:text-slate-200');
+
+    const iconBoxCls = isLocked
+      ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 border border-slate-200 dark:border-slate-700'
+      : (isSample
+        ? 'bg-[#0A829E] text-white border border-[#0A829E]'
+        : (isRead
+          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-900'
+          : 'bg-[#F0F7FC] dark:bg-slate-800 text-[#0A829E] dark:text-slate-300 border border-[#CFE3F3] dark:border-slate-700'));
+
+    const iconLabel = isLocked ? '🔒' : (isSample ? 'FREE' : (isRead ? '✓' : 'PDF'));
 
     return `
-      <button type="button" onclick="openFile('${file.id}')" class="${compact ? '' : 'anim-card '}w-full text-left ${compact ? 'px-3 py-2.5' : 'px-4 py-3.5 rounded-xl bg-white dark:bg-slate-900 border border-[#CFE3F3] dark:border-slate-800 hover:border-[#1454E9] dark:hover:border-slate-600'} flex items-center gap-3 transition-colors ${activeCls}">
-        <span class="w-7 h-7 rounded-md ${isRead ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-900' : 'bg-[#F0F7FC] dark:bg-slate-800 text-[#0A829E] dark:text-slate-300 border border-[#CFE3F3] dark:border-slate-700'} flex items-center justify-center shrink-0 font-sans text-[9px] font-bold">
-          ${isRead ? '✓' : 'PDF'}
+      <button type="button" onclick="openFile('${file.id}')" class="${compact ? '' : 'anim-card '}w-full text-left ${compact ? 'px-3 py-2.5' : 'px-4 py-3.5 rounded-xl bg-white dark:bg-slate-900 border ' + (isSample ? 'border-[#0A829E]/60 ring-1 ring-[#0A829E]/15' : 'border-[#CFE3F3] dark:border-slate-800') + ' hover:border-[#1454E9] dark:hover:border-slate-600'} flex items-center gap-3 transition-colors ${activeCls}">
+        <span class="w-7 h-7 rounded-md ${iconBoxCls} flex items-center justify-center shrink-0 font-sans text-[9px] font-bold">
+          ${iconLabel}
         </span>
         <div class="min-w-0 flex-1">
           <div class="text-xs font-semibold leading-snug line-clamp-2">${escapeHtml(cleanTitle(file.nama))}</div>
           ${!compact ? `<div class="font-sans text-[10px] text-[#0A829E] dark:text-slate-400 mt-0.5">${escapeHtml(file.folderName)}</div>` : ''}
         </div>
-        ${isFav ? `<span class="text-[#FFBA49] text-sm shrink-0">★</span>` : ''}
+        ${isSample ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[9px] font-extrabold uppercase shrink-0">Gratis</span>` : ''}
+        ${isLocked && !compact ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[9px] font-bold uppercase shrink-0">Pembeli</span>` : ''}
+        ${isFav && !isLocked ? `<span class="text-[#FFBA49] text-sm shrink-0">★</span>` : ''}
       </button>
     `;
   }
@@ -895,7 +1033,8 @@
     if (state.activeFolderId) {
       const folder = (state.catalog.isi || []).find((fld) => fld.id === state.activeFolderId);
       if (folder) {
-        const files = state.flatFiles.filter((f) => f.folderId === folder.id);
+        const files = state.flatFiles.filter((f) => f.folderId === folder.id).slice().sort((a, b) => Number(b.isSample) - Number(a.isSample));
+        const sampleInside = files.filter((f) => f.isSample).length;
         container.innerHTML = `
           <div class="flex items-center justify-between gap-2 bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 sticky top-2 z-10 shadow-sm">
             <button type="button" onclick="selectFolder(null)" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-blue-600 dark:text-blue-400">
@@ -904,7 +1043,7 @@
             </button>
             <div class="text-right min-w-0">
               <div class="text-xs font-extrabold text-slate-900 dark:text-white truncate">${escapeHtml(folder.nama)}</div>
-              <div class="text-[10px] text-slate-500">${files.length} E-Book PDF</div>
+              <div class="text-[10px] text-slate-500">${files.length} E-Book PDF${state.isDemoPreview ? ` · ${sampleInside} Sampel Gratis` : ''}</div>
             </div>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -926,27 +1065,36 @@
         ${folders.map((folder, idx) => {
           const files = state.flatFiles.filter((f) => f.folderId === folder.id);
           const done = files.filter((f) => state.readMap[f.id]).length;
+          const samplesCount = files.filter((f) => f.isSample).length;
           const pct = files.length ? Math.round((done / files.length) * 100) : 0;
           const num = String(idx + 1).padStart(2, '0');
 
           return `
             <button type="button" onclick="selectFolder('${folder.id}')" class="anim-card text-left bg-white dark:bg-slate-900 p-5 rounded-xl border border-[#CFE3F3] dark:border-slate-800 hover:border-[#1454E9] dark:hover:border-blue-500 transition-colors group shadow-xs">
-              <div class="flex items-center justify-between gap-3 pb-3 border-b border-[#F0F7FC] dark:border-slate-800 mb-3.5">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#F0F7FC] dark:border-slate-800 mb-3.5">
                 <span class="font-sans text-[11px] font-bold text-[#0A829E] dark:text-slate-400">${num} · MODUL</span>
-                <span class="font-sans text-[11px] font-extrabold px-2 py-0.5 rounded bg-[#FFBA49]/30 text-[#142B50] dark:bg-slate-800 dark:text-slate-300">
-                  ${files.length} PDF
-                </span>
+                <div class="flex items-center gap-1.5">
+                  ${state.isDemoPreview && samplesCount > 0 ? `<span class="font-sans text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">${samplesCount} Gratis</span>` : ''}
+                  <span class="font-sans text-[11px] font-extrabold px-2 py-0.5 rounded bg-[#FFBA49]/30 text-[#142B50] dark:bg-slate-800 dark:text-slate-300">
+                    ${files.length} PDF
+                  </span>
+                </div>
               </div>
               <h4 class="text-base font-extrabold text-[#142B50] dark:text-white group-hover:text-[#1454E9] dark:group-hover:text-blue-400 transition-colors">
                 ${escapeHtml(folder.nama)}
               </h4>
-              <div class="mt-4 flex items-center justify-between font-sans text-[11px] font-semibold text-[#142B50]/70 dark:text-slate-400 mb-1.5">
-                <span>${done}/${files.length} selesai</span>
-                <span>${pct}%</span>
-              </div>
-              <div class="w-full h-1.5 rounded-full bg-[#F0F7FC] dark:bg-slate-800 overflow-hidden">
-                <div class="h-full bg-[#0A829E] dark:bg-blue-500 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
-              </div>
+              ${state.isDemoPreview
+                ? `<div class="mt-4 text-[11px] font-semibold text-[#0A829E] dark:text-blue-400">Klik untuk lihat daftar isi &amp; baca sampel →</div>`
+                : `
+                  <div class="mt-4 flex items-center justify-between font-sans text-[11px] font-semibold text-[#142B50]/70 dark:text-slate-400 mb-1.5">
+                    <span>${done}/${files.length} selesai</span>
+                    <span>${pct}%</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-[#F0F7FC] dark:bg-slate-800 overflow-hidden">
+                    <div class="h-full bg-[#0A829E] dark:bg-blue-500 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                  </div>
+                `
+              }
             </button>
           `;
         }).join('')}
@@ -961,6 +1109,7 @@
       state.expandedFolders[folderId] = true;
       renderSidebarTree();
     }
+    renderDemoSamples();
     renderRecent();
     renderExplorerDynamic();
     scrollToTopSmooth();
@@ -972,6 +1121,11 @@
   window.openFile = function (fileId) {
     const file = state.flatFiles.find((f) => f.id === fileId);
     if (!file) return;
+
+    if (file.locked || (state.isDemoPreview && !file.isSample)) {
+      openUpgradeModal(file.id);
+      return;
+    }
 
     state.activeFileId = file.id;
     state.expandedFolders[file.folderId] = true;
@@ -1048,9 +1202,16 @@
     const file = state.flatFiles.find((f) => f.id === state.activeFileId);
     if (!file) return;
 
-    const idx = file.globalIndex;
-    $('btnPrevFile').disabled = idx <= 0;
-    $('btnNextFile').disabled = idx >= state.flatFiles.length - 1;
+    if (state.isDemoPreview) {
+      const samples = state.flatFiles.filter((f) => f.isSample);
+      const sIdx = samples.findIndex((f) => f.id === file.id);
+      $('btnPrevFile').disabled = sIdx <= 0;
+      $('btnNextFile').disabled = sIdx === -1 || sIdx >= samples.length - 1;
+    } else {
+      const idx = file.globalIndex;
+      $('btnPrevFile').disabled = idx <= 0;
+      $('btnNextFile').disabled = idx >= state.flatFiles.length - 1;
+    }
 
     const isRead = Boolean(state.readMap[file.id]);
     $('readBtnText').textContent = isRead ? 'Sudah Dibaca ✓' : 'Tandai Selesai';
@@ -1076,6 +1237,13 @@
   window.navigateFile = function (delta) {
     const cur = state.flatFiles.find((f) => f.id === state.activeFileId);
     if (!cur) return;
+    if (state.isDemoPreview) {
+      const samples = state.flatFiles.filter((f) => f.isSample);
+      const sIdx = samples.findIndex((f) => f.id === cur.id);
+      const nextSample = samples[sIdx + delta];
+      if (nextSample) openFile(nextSample.id);
+      return;
+    }
     const next = state.flatFiles[cur.globalIndex + delta];
     if (next) openFile(next.id);
   };
@@ -1123,6 +1291,11 @@
         }
       }
       openAdminGate();
+      return;
+    }
+
+    if (params.get('preview') === '1' || params.get('mode') === 'preview' || params.get('mode') === 'demo') {
+      await window.enterDemoPreview();
       return;
     }
 

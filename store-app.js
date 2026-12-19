@@ -263,6 +263,7 @@
       const encodedName = encodeURIComponent(p.nama);
       const catalogNo = String(idx + 1).padStart(2, '0');
       const terjual = 500 + Number(p.terjual || 0);
+      const isCpnsProduct = String(p.nama || '').toLowerCase().includes('cpns');
 
       return `
         <article class="product-card bg-white rounded-xl border ${isSelected ? 'border-[#1454E9] ring-2 ring-[#1454E9]/20 shadow-sm' : 'border-[#CFE3F3] hover:border-[#1454E9]'} p-5 flex flex-col justify-between gap-5 transition-all">
@@ -302,6 +303,12 @@
                 <span>Pilih Paket</span>
               </button>
             `}
+            ${isCpnsProduct ? `
+              <a href="cpns.html?preview=1" target="_blank" rel="noopener" class="w-full py-2 px-3 rounded-lg bg-[#F0F7FC] hover:bg-[#CFE3F3] border border-[#CFE3F3] text-[#1454E9] font-bold text-[11px] transition-colors flex items-center justify-center gap-1.5">
+                <span>Coba Preview 6 Sampel Gratis</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+              </a>
+            ` : ''}
           </div>
         </article>
       `;
@@ -685,7 +692,13 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     const resellerCode = urlParams.get('ref') || '';
+    const cariParam = urlParams.get('cari') || '';
     const resellerInput = $('reseller');
+
+    if (cariParam) {
+      searchQuery = cariParam.trim().toLowerCase();
+      if ($('searchProduk')) $('searchProduk').value = cariParam.trim();
+    }
 
     if (resellerCode && resellerInput) {
       lockedRefCode = resellerCode;

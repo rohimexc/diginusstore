@@ -181,6 +181,42 @@
           <div id="userLoginMsg" class="hidden text-xs font-semibold rounded-xl p-3 text-center"></div>
         </form>
 
+        <!-- Preview Tanpa Login (Untuk Calon Pembeli) -->
+        <div class="mt-5 pt-5 border-t border-[#E4EFF8] dark:border-slate-800 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-[#142B50]/75 dark:text-slate-300">Belum punya akses atau mau cek isi dulu?</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#FFBA49]/30 text-[#142B50] dark:text-[#FFBA49] text-[10px] font-extrabold uppercase tracking-wider">Gratis</span>
+          </div>
+
+          <button
+            type="button"
+            id="btnDemoPreview"
+            onclick="enterDemoPreview()"
+            class="w-full bg-[#F0F7FC] hover:bg-[#CFE3F3]/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-[#142B50] dark:text-white border border-[#1454E9]/30 hover:border-[#1454E9] font-bold text-xs sm:text-sm py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4 text-[#1454E9] dark:text-blue-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+            </svg>
+            <span>Lihat Preview &amp; Coba 6 Sampel Gratis</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-2 text-[10px] text-[#142B50]/75 dark:text-slate-400">
+            <div class="px-2.5 py-2 rounded-lg bg-[#F0F7FC]/70 dark:bg-slate-800/60 border border-[#CFE3F3]/80 dark:border-slate-700/70">
+              <b class="text-[#142B50] dark:text-slate-200 block">Baca via Cloud</b>
+              Hemat memori HP, rapi per folder
+            </div>
+            <div class="px-2.5 py-2 rounded-lg bg-[#F0F7FC]/70 dark:bg-slate-800/60 border border-[#CFE3F3]/80 dark:border-slate-700/70">
+              <b class="text-[#142B50] dark:text-slate-200 block">Update 2024–2027</b>
+              Al Faiz, Jadi ASN, Dhedi R, dll
+            </div>
+          </div>
+
+          <a href="index.html?cari=CPNS" class="block text-center text-[11px] font-bold text-[#0A829E] hover:text-[#1454E9] dark:text-blue-400 transition-colors">
+            Mau langsung order? Beli Akses Penuh di Diginus Store →
+          </a>
+        </div>
+
         <!-- Footer Controls -->
         <div class="mt-6 pt-5 border-t border-[#E4EFF8] dark:border-slate-800 flex items-center justify-between text-xs text-[#142B50]/70 dark:text-slate-400">
           <button type="button" onclick="toggleTheme()" class="inline-flex items-center gap-1.5 hover:text-[#142B50] dark:hover:text-slate-200 font-medium transition-colors">
@@ -402,6 +438,9 @@
 
         <!-- Right: Actions -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <a id="btnDemoBuyHeader" href="index.html?cari=CPNS" class="hidden px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-[#FFBA49] hover:bg-amber-300 text-[#142B50] text-xs font-extrabold transition-colors whitespace-nowrap">
+            Beli Akses Penuh
+          </a>
           <button id="btnBackAdmin" type="button" onclick="switchToAdminView()" class="hidden px-2.5 py-1.5 rounded-lg bg-[#FFBA49] text-[#142B50] text-xs font-extrabold">
             Panel Admin
           </button>
@@ -410,9 +449,27 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
             </svg>
           </button>
-          <button type="button" onclick="logoutAll()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-white/10 hover:bg-red-500 text-white text-xs font-bold transition-colors">
+          <button id="btnLogoutAll" type="button" onclick="logoutAll()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-white/10 hover:bg-red-500 text-white text-xs font-bold transition-colors">
             Keluar
           </button>
+        </div>
+      </div>
+
+      <!-- Demo Preview Banner -->
+      <div id="demoTopStrip" class="hidden bg-[#0A829E] border-t border-white/15 px-3 sm:px-5 py-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 text-white">
+            <span class="px-2 py-0.5 rounded bg-[#FFBA49] text-[#142B50] font-extrabold text-[10px] uppercase tracking-wider shrink-0">Mode Preview</span>
+            <span class="leading-snug"><b>6 file sampel aktif</b> dari 116 E-Book. Baca instan via Cloud tanpa memenuhi memori HP.</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="logoutAll()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold text-[11px] transition-colors">
+              Sudah Beli? Login Email
+            </button>
+            <a href="index.html?cari=CPNS" class="px-3 py-1 rounded-lg bg-[#FFBA49] hover:bg-amber-300 text-[#142B50] font-extrabold text-[11px] transition-colors">
+              Buka 116 PDF Penuh →
+            </a>
+          </div>
         </div>
       </div>
 
@@ -440,8 +497,9 @@
       <!-- DESKTOP LEFT SIDEBAR (Folders & Files) -->
       <aside id="desktopSidebar" class="hidden lg:flex flex-col w-80 xl:w-96 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0 h-full overflow-hidden">
         <!-- Filter Tabs -->
-        <div class="p-3 border-b border-slate-100 dark:border-slate-800 flex gap-1 overflow-x-auto">
+        <div class="p-3 border-b border-slate-100 dark:border-slate-800 flex gap-1 overflow-x-auto no-scrollbar">
           <button type="button" onclick="setFilterMode('all')" data-filter="all" class="filter-chip px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">Semua</button>
+          <button type="button" onclick="setFilterMode('sample')" data-filter="sample" class="filter-chip demo-only-chip hidden px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">Sampel Gratis</button>
           <button type="button" onclick="setFilterMode('unread')" data-filter="unread" class="filter-chip px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">Belum Dibaca</button>
           <button type="button" onclick="setFilterMode('read')" data-filter="read" class="filter-chip px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">Selesai</button>
           <button type="button" onclick="setFilterMode('fav')" data-filter="fav" class="filter-chip px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">Favorit</button>
@@ -456,6 +514,7 @@
         <!-- Mobile Filter Bar -->
         <div class="lg:hidden px-3 pt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <button type="button" onclick="setFilterMode('all')" data-filter="all" class="filter-chip px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap">Semua</button>
+          <button type="button" onclick="setFilterMode('sample')" data-filter="sample" class="filter-chip demo-only-chip hidden px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap">Sampel Gratis</button>
           <button type="button" onclick="setFilterMode('unread')" data-filter="unread" class="filter-chip px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap">Belum Dibaca</button>
           <button type="button" onclick="setFilterMode('read')" data-filter="read" class="filter-chip px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap">Selesai</button>
           <button type="button" onclick="setFilterMode('fav')" data-filter="fav" class="filter-chip px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap">Favorit</button>
@@ -484,6 +543,18 @@
                 </div>
               </div>
             </div>
+          </div>
+
+          <!-- Demo Quick Sample Strip -->
+          <div id="demoSampleSection" class="hidden space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span class="font-sans text-[10px] font-bold uppercase tracking-[0.14em] text-[#0A829E]">Coba Baca Sekarang (Gratis)</span>
+                <h3 class="text-sm sm:text-base font-extrabold text-[#142B50] dark:text-white">6 Sampel E-Book Pilihan dari Tiap Folder</h3>
+              </div>
+              <span class="text-[11px] font-semibold text-[#142B50]/70 dark:text-slate-400">Klik langsung untuk tes tampilan &amp; kejelasan isi</span>
+            </div>
+            <div id="demoSampleList" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
           </div>
 
           <!-- Recently Read Strip -->
@@ -580,6 +651,21 @@
             <div id="watermarkOverlay" class="watermark-grid pointer-events-none absolute inset-0 z-20 overflow-hidden flex flex-wrap items-center justify-around gap-12 p-8 opacity-45"></div>
           </div>
 
+          <!-- Reader Demo Conversion Strip -->
+          <div id="readerDemoBar" class="hidden px-3 sm:px-4 py-2 border-t border-[#CFE3F3] dark:border-slate-800 bg-[#F0F7FC] dark:bg-slate-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
+            <p class="text-[11px] sm:text-xs font-semibold text-[#142B50] dark:text-slate-200">
+              Sedang membaca <b>Sampel Gratis</b>. Buka <b>110+ modul lainnya</b> (Update 2024–2027) dengan akses penuh!
+            </p>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="logoutAll()" class="px-2.5 py-1.5 rounded-lg border border-[#CFE3F3] dark:border-slate-700 bg-white dark:bg-slate-900 text-[#142B50] dark:text-slate-200 text-[11px] font-bold">
+                Login Email
+              </button>
+              <a href="index.html?cari=CPNS" class="px-3 py-1.5 rounded-lg bg-[#FFBA49] hover:bg-amber-300 text-[#142B50] text-[11px] font-extrabold transition-colors">
+                Beli Akses Penuh →
+              </a>
+            </div>
+          </div>
+
           <!-- Mobile Bottom Quick Action Bar -->
           <div class="sm:hidden px-3 py-2 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between safe-bottom shrink-0">
             <button type="button" onclick="toggleCurrentRead()" id="mobileReadBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
@@ -596,6 +682,68 @@
       </main>
     </div>
   </section>
+
+  <!-- ========================================================= -->
+  <!-- MODAL UPGRADE: SAAT KLIK FILE TERKUNCI DI MODE PREVIEW    -->
+  <!-- ========================================================= -->
+  <div id="previewUpgradeModal" class="hidden fixed inset-0 z-50 bg-[#142B50]/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 sm:p-7 border border-[#CFE3F3] dark:border-slate-800 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-[#FFBA49]/25 border border-[#FFBA49]/60 text-[#142B50] dark:text-[#FFBA49] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+            </svg>
+          </div>
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#0A829E]">Akses Khusus Pembeli</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-[#142B50] dark:text-white leading-tight">Buka Materi Ini Sekarang</h3>
+          </div>
+        </div>
+        <button type="button" onclick="closeUpgradeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-[#F0F7FC] dark:bg-slate-800 border border-[#CFE3F3] dark:border-slate-700">
+        <div id="upgradeModalFolder" class="text-[10px] font-bold uppercase tracking-wider text-[#0A829E] mb-0.5"></div>
+        <div id="upgradeModalFile" class="text-xs sm:text-sm font-extrabold text-[#142B50] dark:text-white leading-snug"></div>
+      </div>
+
+      <ul class="space-y-2 text-xs text-[#142B50]/85 dark:text-slate-300">
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-600 font-bold shrink-0">✓</span>
+          <span>Akses <b>semua 116 E-Book PDF</b> dari 6 folder (Al Faiz, Jadi ASN, Dhedi R, Sang Tutor, Viracun, 77 E-Book)</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-600 font-bold shrink-0">✓</span>
+          <span>Termasuk materi &amp; drilling soal terbaru <b>2024–2027</b> (SKD, TIU, TWK, TKP, Psikotes &amp; SKB)</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-600 font-bold shrink-0">✓</span>
+          <span>Baca via Cloud — <b>hemat memori HP</b>, rapi per folder, bisa dibuka dari HP &amp; Laptop</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-600 font-bold shrink-0">✓</span>
+          <span>Sekali bayar &amp; email langsung aktif setelah order diverifikasi Admin</span>
+        </li>
+      </ul>
+
+      <div class="space-y-2 pt-1">
+        <a href="index.html?cari=CPNS" class="w-full py-3 px-4 rounded-xl bg-[#FFBA49] hover:bg-amber-300 text-[#142B50] font-extrabold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 shadow-sm">
+          <span>Beli Akses Penuh Sekarang</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+          </svg>
+        </a>
+        <button type="button" onclick="closeUpgradeModal(); logoutAll();" class="w-full py-2.5 px-4 rounded-xl bg-[#F0F7FC] hover:bg-[#CFE3F3] dark:bg-slate-800 dark:hover:bg-slate-700 text-[#142B50] dark:text-slate-200 font-bold text-xs transition-colors">
+          Sudah Punya Akses? Masukkan Email Terdaftar
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
