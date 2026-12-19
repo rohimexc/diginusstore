@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/pdf/:filename",
+      "destination": "/api/pdf?fn=:filename"
+    }
+  ]
+}
