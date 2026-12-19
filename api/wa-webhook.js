@@ -295,14 +295,35 @@ async function runOpenAiStyleAgent({ apiUrl, apiKey, model, userMessage, webappU
 }
 
 // ==========================================
-// AI RUNNER: GOOGLE GEMINI API
+// AI RUNNER: GOOGLE GEMINI API (AI Studio & Vertex Express)
 // ==========================================
+async function callGeminiEndpoint(endpoint, apiKey, bodyObj, useHeaderKey) {
+  const headers = { 'Content-Type': 'application/json' };
+  let targetUrl = endpoint;
+  if (useHeaderKey) {
+    headers['x-goog-api-key'] = apiKey;
+  } else {
+    targetUrl = endpoint.includes('?')
+      ? `${endpoint}&key=${encodeURIComponent(apiKey)}`
+      : `${endpoint}?key=${encodeURIComponent(apiKey)}`;
+  }
+
+  const res = await fetch(targetUrl, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(bodyObj)
+  });
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok && !data.error, status: res.status, data };
+}
+
 async function runGeminiAgent({ apiUrl, apiKey, model, userMessage, webappUrl, adminKey }) {
   const modelName = model || 'gemini-2.5-flash';
-  const baseUrl = apiUrl
-    ? apiUrl.replace(/\/$/, '')
-    : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
-  const endpoint = baseUrl.includes('?') ? `${baseUrl}&key=${encodeURIComponent(apiKey)}` : `${baseUrl}?key=${encodeURIComponent(apiKey)}`;
+  const aiStudioUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
+  const vertexExpressUrl = `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(modelName)}:generateContent`;
+
+  let activeEndpoint = apiUrl ? apiUrl.replace(/\/$/, '') : (apiKey.startsWith('AQ.') ? vertexExpressUrl : aiStudioUrl);
+  let useHeaderKey = activeEndpoint.includes('aiplatform.googleapis.com');
 
   const contents = [{ role: 'user', parts: [{ text: userMessage }] }];
   const functionDeclarations = AI_TOOLS.map(t => ({
@@ -312,23 +333,28 @@ async function runGeminiAgent({ apiUrl, apiKey, model, userMessage, webappUrl, a
   }));
 
   for (let step = 0; step < 5; step++) {
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents,
-        tools: [{ functionDeclarations }],
-        generationConfig: { temperature: 0.2 }
-      })
-    });
+    const payload = {
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents,
+      tools: [{ functionDeclarations }],
+      generationConfig: { temperature: 0.2 }
+    };
 
-    const data = await res.json();
-    if (!res.ok || data.error) {
-      const errMsg = (data.error && data.error.message) || `Gemini HTTP ${res.status}`;
+    let result = await callGeminiEndpoint(activeEndpoint, apiKey, payload, useHeaderKey);
+
+    // Fallback otomatis untuk key AQ. antara Vertex Express & AI Studio
+    if (!result.ok && !apiUrl && step === 0 && apiKey.startsWith('AQ.')) {
+      activeEndpoint = aiStudioUrl;
+      useHeaderKey = false;
+      result = await callGeminiEndpoint(activeEndpoint, apiKey, payload, false);
+    }
+
+    if (!result.ok) {
+      const errMsg = (result.data.error && result.data.error.message) || `Gemini HTTP ${result.status}`;
       throw new Error(errMsg);
     }
 
+    const data = result.data;
     const candidate = data.candidates && data.candidates[0];
     const parts = (candidate && candidate.content && candidate.content.parts) || [];
     if (parts.length === 0) throw new Error('Respons Gemini kosong.');
@@ -374,8 +400,8 @@ async function runNaturalLanguageAI(userMessage, webappUrl, adminKey) {
 
   const useGemini =
     providerHint === 'gemini' ||
-    aiUrl.includes('generativelanguage.googleapis.com') ||
-    (!providerHint && !aiUrl && (aiModel.startsWith('gemini') || apiKey.startsWith('AIza')));
+    aiUrl.includes('googleapis.com') ||
+    (!providerHint && !aiUrl && (aiModel.startsWith('gemini') || apiKey.startsWith('AIza') || apiKey.startsWith('AQ.')));
 
   if (useGemini) {
     return runGeminiAgent({ apiUrl: aiUrl, apiKey, model: aiModel, userMessage, webappUrl, adminKey });
