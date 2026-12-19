@@ -510,6 +510,7 @@
     if ($('demoTopStrip')) $('demoTopStrip').classList.toggle('hidden', !state.isDemoPreview);
     if ($('btnDemoBuyHeader')) $('btnDemoBuyHeader').classList.toggle('hidden', !state.isDemoPreview);
     if ($('readerDemoBar')) $('readerDemoBar').classList.toggle('hidden', !state.isDemoPreview);
+    if ($('mobileReaderBottomWrap')) $('mobileReaderBottomWrap').classList.toggle('hidden', state.isDemoPreview);
     if ($('btnLogoutAll')) $('btnLogoutAll').textContent = state.isDemoPreview ? 'Login Email' : 'Keluar';
 
     document.querySelectorAll('.demo-only-chip').forEach((el) => {
