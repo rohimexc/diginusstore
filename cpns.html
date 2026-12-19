@@ -405,7 +405,7 @@
   <!-- ========================================================= -->
   <!-- VIEW 3: PORTAL EXPLORER & PROTECTED PDF PREVIEW           -->
   <!-- ========================================================= -->
-  <section id="portalView" class="hidden min-h-[100dvh] flex flex-col">
+  <section id="portalView" class="hidden min-h-[100dvh] lg:h-[100dvh] lg:overflow-hidden flex flex-col">
     <!-- Top App Bar (Deep Navy) -->
     <header class="sticky top-0 z-30 bg-[#142B50] text-white border-b border-white/10 shadow-sm">
       <div class="px-3 sm:px-5 h-16 flex items-center justify-between gap-2 sm:gap-4">
@@ -493,24 +493,24 @@
     </header>
 
     <!-- Main Workspace Body -->
-    <div class="flex-1 flex flex-col lg:flex-row lg:h-[calc(100dvh-64px)] lg:overflow-hidden">
+    <div class="flex-1 min-h-0 flex flex-col lg:flex-row lg:overflow-hidden">
       <!-- DESKTOP LEFT SIDEBAR (Folders & Files) -->
-      <aside id="desktopSidebar" class="hidden lg:flex flex-col w-80 xl:w-96 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0 h-full overflow-hidden">
+      <aside id="desktopSidebar" class="hidden lg:flex flex-col w-80 xl:w-96 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0 h-full min-h-0 overflow-hidden">
         <!-- Filter Tabs -->
-        <div class="p-3 border-b border-slate-100 dark:border-slate-800 flex gap-1 overflow-x-auto no-scrollbar">
-          <button type="button" onclick="setFilterMode('all')" data-filter="all" class="filter-chip px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">Semua</button>
-          <button type="button" onclick="setFilterMode('sample')" data-filter="sample" class="filter-chip demo-only-chip hidden px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">Sampel Gratis</button>
-          <button type="button" onclick="setFilterMode('unread')" data-filter="unread" class="filter-chip px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">Belum Dibaca</button>
-          <button type="button" onclick="setFilterMode('read')" data-filter="read" class="filter-chip px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">Selesai</button>
-          <button type="button" onclick="setFilterMode('fav')" data-filter="fav" class="filter-chip px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">Favorit</button>
+        <div class="p-2.5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap gap-1.5">
+          <button type="button" onclick="setFilterMode('all')" data-filter="all" class="filter-chip px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap">Semua</button>
+          <button type="button" onclick="setFilterMode('sample')" data-filter="sample" class="filter-chip demo-only-chip hidden px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap">Sampel Gratis</button>
+          <button type="button" onclick="setFilterMode('unread')" data-filter="unread" class="filter-chip px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap">Belum Dibaca</button>
+          <button type="button" onclick="setFilterMode('read')" data-filter="read" class="filter-chip px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap">Selesai</button>
+          <button type="button" onclick="setFilterMode('fav')" data-filter="fav" class="filter-chip px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap">Favorit</button>
         </div>
 
         <!-- Folder Tree List -->
-        <div id="sidebarTree" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-2"></div>
+        <div id="sidebarTree" class="flex-1 min-h-0 overflow-y-auto custom-scroll p-3 space-y-2"></div>
       </aside>
 
       <!-- MAIN STAGE (Desktop Overview / Desktop Reader / Mobile Explorer) -->
-      <main id="mainStage" class="flex-1 flex flex-col min-w-0 bg-[#F0F7FC] dark:bg-slate-950 lg:h-full lg:overflow-hidden">
+      <main id="mainStage" class="flex-1 flex flex-col min-w-0 min-h-0 bg-[#F0F7FC] dark:bg-slate-950 lg:h-full lg:overflow-hidden">
         <!-- Mobile Filter Bar -->
         <div class="lg:hidden px-3 pt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <button type="button" onclick="setFilterMode('all')" data-filter="all" class="filter-chip px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap">Semua</button>
@@ -521,7 +521,7 @@
         </div>
 
         <!-- OVERVIEW / MOBILE EXPLORER VIEW -->
-        <div id="explorerContainer" class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-6">
+        <div id="explorerContainer" class="flex-1 min-h-0 overflow-y-auto custom-scroll p-4 sm:p-6">
           <div id="explorerScrollContent" class="space-y-6">
           <!-- Progress Banner (Soft Sky Blue Section) -->
           <div id="progressBanner" class="bg-[#CFE3F3] dark:bg-slate-900 rounded-2xl border border-[#B8D4EB] dark:border-slate-800 p-5 sm:p-6">
@@ -569,7 +569,7 @@
         </div>
 
         <!-- PROTECTED PREVIEW READER STAGE (Desktop embedded / Mobile fullscreen overlay) -->
-        <div id="readerContainer" class="hidden fixed inset-0 z-40 lg:static lg:z-auto lg:flex-1 flex flex-col bg-white dark:bg-slate-900 h-[100dvh] lg:h-full">
+        <div id="readerContainer" class="hidden fixed inset-0 z-40 lg:static lg:z-auto lg:flex-1 flex flex-col bg-white dark:bg-slate-900 h-[100dvh] lg:h-full lg:min-h-0">
           <!-- Reader Toolbar -->
           <div class="px-3 sm:px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-2 shrink-0">
             <div class="flex items-center gap-2 min-w-0">
@@ -618,7 +618,7 @@
           </div>
 
           <!-- Protected Iframe Stage -->
-          <div id="previewStage" class="relative flex-1 bg-slate-200 dark:bg-slate-950 overflow-hidden">
+          <div id="previewStage" class="relative flex-1 min-h-[320px] lg:min-h-0 bg-slate-200 dark:bg-slate-950 overflow-hidden">
             <!-- Loading Overlay -->
             <div id="iframeLoader" class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-900 text-center p-6">
               <div class="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-3"></div>
@@ -630,7 +630,7 @@
             <iframe
               id="pdfFrame"
               title="Pratinjau Dokumen CPNS"
-              class="w-full h-full border-0 bg-white"
+              class="absolute inset-0 w-full h-full border-0 bg-white"
               allow="autoplay"
               referrerpolicy="no-referrer"
             ></iframe>
