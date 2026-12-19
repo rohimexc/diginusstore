@@ -233,7 +233,8 @@ const SYSTEM_PROMPT = [
   '2. Jika admin meminta ACC pesanan menyebut nama pelanggan (bukan ID ORD-...), panggil list_pending_orders terlebih dahulu untuk mencocokkan ID Pesanan yang tepat. Jika hanya ada 1 pesanan cocok dan admin jelas meminta ACC, langsung panggil acc_order. Jika ada lebih dari 1 kandidat yang mirip, tanyakan ke admin ID mana yang dimaksud.',
   '3. Jika admin ingin mengubah harga/komisi/durasi atau menghapus produk dengan nama pendek/tidak persis, panggil list_produk_komisi dulu untuk memastikan nama produk yang persis sebelum memanggil upsert_produk_komisi atau delete_produk_komisi.',
   '4. Konversi nominal bahasa Indonesia seperti "25rb" = 25000, "1,5jt" = 1500000 menjadi angka Rupiah penuh.',
-  '5. Balas ringkas, jelas, dan rapi dengan format WhatsApp (*tebal*, poin) dalam bahasa Indonesia.'
+  '5. KHUSUS `cpns_add_email`: wajib periksa field `emailSentCount`, `emailError`, `waSent`, `waTarget`, dan `waError` dari hasil tool! DILARANG keras mengaku Email atau WhatsApp berhasil terkirim jika `emailSentCount == 0` atau `waSent == false` — jelaskan alasan/error sebenarnya (`emailError` / `waError`, atau nomor WA belum ada) secara jujur.',
+  '6. Balas ringkas, jelas, dan rapi dengan format WhatsApp (*tebal*, poin) dalam bahasa Indonesia.'
 ].join('\n');
 
 async function executeToolCall(webappUrl, adminKey, name, args) {
@@ -274,6 +275,7 @@ async function executeToolCall(webappUrl, adminKey, name, args) {
       nama: String(args.nama || '').trim(),
       wa: String(args.wa || '').trim(),
       catatan: 'Via AI WA Bot',
+      forceNotify: true,
       portalUrl: 'https://diginusstore.vercel.app/cpns.html'
     });
   }
@@ -586,6 +588,7 @@ async function tryFastCommand(rawMessage, webappUrl, adminKey) {
       nama,
       wa,
       catatan: 'Via WA Admin Bot',
+      forceNotify: true,
       portalUrl: 'https://diginusstore.vercel.app/cpns.html'
     });
     return (data.status === 'SUCCESS' ? '✅ ' : '❌ ') + (data.message || 'Gagal menambah akses CPNS.');
